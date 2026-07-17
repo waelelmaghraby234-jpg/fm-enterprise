@@ -932,6 +932,15 @@ header {
           <span class="input-hint">8 أرباع × 12.5% = 100%</span>
         </div>
         <div class="input-group">
+          <label>تردد السداد (Repayment Frequency)</label>
+          <select id="np-freq">
+            <option value="semi">نص سنوي (Semi-Annual) — الأكثر شيوعاً</option>
+            <option value="quarterly">ربع سنوي (Quarterly)</option>
+            <option value="annual">سنوي (Annual)</option>
+          </select>
+          <span class="input-hint">يؤثر على جدول السداد وحساب DSCR</span>
+        </div>
+        <div class="input-group">
           <label>Target DSCR (×)</label>
           <input type="number" id="np-dscr" value="1.20" min="1" max="3" step="0.05">
         </div>
@@ -1081,25 +1090,39 @@ function computeUSALI(p) {
 }
 
 function computeDebtSchedule(p, cs) {
-  const semi_rate = (p.sofr + p.spread) / 100 / 2;
-  const repay_per = cs.debt * (p.repay_pct / 100);
-  const grace_p   = p.grace * 2;
-  const total_p   = p.tenor * 2;
+  // freq: 'quarterly'=4, 'semi'=2, 'annual'=1  per year
+  const freq     = p.repay_freq === 'quarterly' ? 4 : p.repay_freq === 'annual' ? 1 : 2;
+  const per_rate = (p.sofr + p.spread) / 100 / freq;
+  const repay_per= cs.debt * (p.repay_pct / 100);
+  const grace_p  = p.grace * freq;
+  const total_p  = p.tenor * freq;
+
+  const periodLabel = (i) => {
+    if (freq === 4) {
+      const q = (i % 4) + 1;
+      return `Q${q}`;
+    } else if (freq === 2) {
+      return i % 2 === 0 ? 'H1' : 'H2';
+    } else {
+      return 'Y';
+    }
+  };
+
   const sched = [];
   let bal = cs.debt;
 
   for (let i = 0; i < total_p; i++) {
-    const yr   = Math.floor(i / 2) + 1;
-    const half = i % 2 === 0 ? 'H1' : 'H2';
+    const yr       = Math.floor(i / freq) + 1;
+    const period   = periodLabel(i);
     const is_grace = i < grace_p;
     const is_last  = i === total_p - 1;
 
-    const interest   = bal * semi_rate;
-    const principal  = is_grace ? 0 : is_last ? Math.max(0, bal) : Math.min(repay_per, bal);
-    const total_pmt  = interest + principal;
-    const closing    = Math.max(0, bal - principal);
+    const interest  = bal * per_rate;
+    const principal = is_grace ? 0 : is_last ? Math.max(0, bal) : Math.min(repay_per, bal);
+    const total_pmt = interest + principal;
+    const closing   = Math.max(0, bal - principal);
 
-    sched.push({ yr, half, is_grace, opening: bal, interest, principal, total_pmt, closing });
+    sched.push({ yr, period, freq, is_grace, opening: bal, interest, principal, total_pmt, closing });
     bal = closing;
   }
   return sched;
@@ -1109,6 +1132,7 @@ function computeAnnualDebt(sched, tenor) {
   const annual = [];
   for (let y = 1; y <= tenor; y++) {
     const ps = sched.filter(s => s.yr === y);
+    if (!ps.length) continue;
     annual.push({
       yr: y,
       opening:   ps[0].opening,
@@ -1116,7 +1140,8 @@ function computeAnnualDebt(sched, tenor) {
       principal: ps.reduce((s,p) => s + p.principal,  0),
       total_ds:  ps.reduce((s,p) => s + p.total_pmt,  0),
       closing:   ps[ps.length-1].closing,
-      is_grace:  ps[0].is_grace
+      is_grace:  ps[0].is_grace,
+      freq:      ps[0].freq || 2
     });
   }
   return annual;
@@ -1255,6 +1280,7 @@ function createProject() {
     repay_pct:    +document.getElementById('np-repay').value,
     drawdown_pct: +document.getElementById('np-drawdown').value,
     target_dscr:  +document.getElementById('np-dscr').value,
+    repay_freq:   document.getElementById('np-freq').value || 'semi',
     cost_schedule: [],
     // Owning Company / Financial Statements
     ga_fixed:   200,    // G&A fixed ($K/year)
@@ -1532,9 +1558,15 @@ function renderSetup(p, c) {
       </div>
     </div>
     <div class="card-body"><div class="input-grid">
+      <div class="input-group"><label>تردد السداد</label>
+        <select onchange="liveUpdate('${p.id}','repay_freq',this.value,'text')">
+          <option value="semi" ${p.repay_freq==='semi'?'selected':''}>نص سنوي (Semi-Annual)</option>
+          <option value="quarterly" ${p.repay_freq==='quarterly'?'selected':''}>ربع سنوي (Quarterly)</option>
+          <option value="annual" ${p.repay_freq==='annual'?'selected':''}>سنوي (Annual)</option>
+        </select></div>
       ${[['حصة الملاك % (من الاستثمار)','equity_pct'],['SOFR %','sofr'],
          ['Spread %','spread'],['مدة القرض (سنوات)','tenor'],
-         ['فترة السماح (سنوات)','grace'],['نسبة القسط نص سنوي %','repay_pct'],
+         ['فترة السماح (سنوات)','grace'],['نسبة القسط %','repay_pct'],
          ['Target DSCR','target_dscr'],['ضريبة الدخل %','tax']
         ].map(([lbl,k])=>`<div class="input-group"><label>${lbl}</label>
           <input type="number" value="${p[k]||0}" step="0.25"
@@ -1942,7 +1974,7 @@ function renderDebt(p, c) {
                 ? c.usali[s.yr-1].noi / annRow.total_ds : null;
               const dscrOk  = dscrVal !== null && dscrVal >= p.target_dscr;
               return `<tr style="${s.is_grace?'background:var(--amber-lt)':''}">
-                <td style="font-weight:700">Y${s.yr} ${s.half}</td>
+                <td style="font-weight:700">Y${s.yr} ${s.period||s.half}</td>
                 <td><span class="badge ${s.is_grace?'badge-amber':'badge-green'}">${s.is_grace?'GRACE':'REPAYING'}</span></td>
                 <td>${fM(s.opening)}</td>
                 <td class="neg">${fM(s.interest)}</td>
@@ -2323,61 +2355,197 @@ function renderBanking(p, c) {
 
 // ─── VALUATION TAB ────────────────────────────────────────────────
 function renderValuation(p, c) {
-  const wacc = (p.sofr + p.spread + 2) / 100; // simplified WACC
-  const exit_cap = 0.075;
+  // ── Dynamic Valuation Parameters per Market ──────────────────
+  const VAL_PARAMS = {
+    'egypt-resort': { wacc_base:0.14, cap_low:0.09, cap_mid:0.10, cap_high:0.11,
+                      risk_premium:0.04, inflation:0.08, note:'CBE + Country Risk + Inflation' },
+    'egypt-city':   { wacc_base:0.15, cap_low:0.10, cap_mid:0.11, cap_high:0.12,
+                      risk_premium:0.05, inflation:0.08, note:'CBE + City Premium' },
+    'uae-resort':   { wacc_base:0.09, cap_low:0.065,cap_mid:0.075,cap_high:0.085,
+                      risk_premium:0.01, inflation:0.025,note:'SOFR + UAE Risk Premium' },
+    'uae-city':     { wacc_base:0.08, cap_low:0.06, cap_mid:0.07, cap_high:0.08,
+                      risk_premium:0.01, inflation:0.025,note:'Dubai Mature Market' },
+    'ksa-resort':   { wacc_base:0.11, cap_low:0.07, cap_mid:0.08, cap_high:0.09,
+                      risk_premium:0.02, inflation:0.03, note:'Vision 2030 + KSA Risk' },
+    'ksa-city':     { wacc_base:0.10, cap_low:0.07, cap_mid:0.085,cap_high:0.09,
+                      risk_premium:0.02, inflation:0.03, note:'Riyadh / Jeddah' },
+    'levant-city':  { wacc_base:0.13, cap_low:0.09, cap_mid:0.105,cap_high:0.12,
+                      risk_premium:0.04, inflation:0.05, note:'Jordan / Morocco' },
+    'default':      { wacc_base:0.12, cap_low:0.08, cap_mid:0.09, cap_high:0.10,
+                      risk_premium:0.03, inflation:0.04, note:'MENA General' },
+  };
+
+  // Detect market (same function as credit module)
+  const loc = (p.location||'').toLowerCase();
+  const isResort = p.type==='resort'||(loc.includes('hurghada')||loc.includes('الغردقة')||
+    loc.includes('sharm')||loc.includes('شرم')||loc.includes('ras')||loc.includes('راس')||
+    loc.includes('neom')||loc.includes('soma')||loc.includes('sahl'));
+  let mktKey = 'default';
+  if (loc.includes('egypt')||loc.includes('مصر')||loc.includes('cairo')||loc.includes('القاهرة')||
+      loc.includes('hurghada')||loc.includes('الغردقة')||loc.includes('sharm')||loc.includes('شرم'))
+    mktKey = isResort ? 'egypt-resort' : 'egypt-city';
+  else if (loc.includes('dubai')||loc.includes('دبي')||loc.includes('abu dhabi')||
+      loc.includes('أبوظبي')||loc.includes('uae')||loc.includes('الإمارات')||loc.includes('ras al'))
+    mktKey = isResort ? 'uae-resort' : 'uae-city';
+  else if (loc.includes('saudi')||loc.includes('السعودية')||loc.includes('riyadh')||
+      loc.includes('الرياض')||loc.includes('jeddah')||loc.includes('جدة')||loc.includes('neom'))
+    mktKey = isResort ? 'ksa-resort' : 'ksa-city';
+  else if (loc.includes('amman')||loc.includes('عمان')||loc.includes('morocco')||loc.includes('مراكش'))
+    mktKey = 'levant-city';
+
+  const VP = VAL_PARAMS[mktKey];
+
+  // Use manual overrides if set by user
+  const wacc     = (p.val_wacc != null ? p.val_wacc/100 : VP.wacc_base);
+  const exit_cap = (p.val_cap  != null ? p.val_cap/100  : VP.cap_mid);
+
   const terminal_noi = c.usali[p.years-1].noi;
   const terminal_val  = terminal_noi / exit_cap;
   const tot_noi = c.usali.reduce((s,u) => s + u.noi, 0);
 
-  // NPV of NOI
+  // NPV of NOI + Terminal Value
   let npv_noi = 0;
   c.usali.forEach((u,i) => { npv_noi += u.noi / Math.pow(1+wacc, i+1); });
   const npv_total = npv_noi + terminal_val / Math.pow(1+wacc, p.years);
   const moic      = tot_noi / c.cs.equity;
-  const proj_irr  = wacc + (tot_noi - c.cs.tot) / c.cs.tot / p.years; // simplified
+
+  // IRR approximation (Newton's method simplified)
+  const equity_cf = [-c.cs.equity, ...c.usali.map((u,i) => {
+    const ds = i < c.annD.length ? c.annD[i].total_ds : 0;
+    return u.noi - ds;
+  })];
+  equity_cf[equity_cf.length-1] += terminal_val - (c.annD[c.annD.length-1]?.closing||0);
+  let irr = 0.12;
+  for (let iter=0; iter<50; iter++) {
+    let npv=0, dnpv=0;
+    equity_cf.forEach((cf,t)=>{npv+=cf/Math.pow(1+irr,t);dnpv+=-t*cf/Math.pow(1+irr,t+1);});
+    if (Math.abs(dnpv)<1e-10) break;
+    irr -= npv/dnpv;
+  }
+  const equity_irr = isFinite(irr) && irr > -1 && irr < 5 ? irr : null;
 
   document.getElementById('main-content').innerHTML = `
-    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
-      <div class="kpi-box navy"><div class="kpi-label">WACC (تقديري)</div><div class="kpi-value">${fP(wacc)}</div></div>
-      <div class="kpi-box gold"><div class="kpi-label">Exit Cap Rate</div><div class="kpi-value">${fP(exit_cap)}</div></div>
-      <div class="kpi-box blue"><div class="kpi-label">Terminal Value</div><div class="kpi-value">${fM(terminal_val)}</div></div>
-      <div class="kpi-box green"><div class="kpi-label">NPV (NOI + Terminal)</div><div class="kpi-value">${fM(npv_total)}</div></div>
-      <div class="kpi-box gold"><div class="kpi-label">MOIC (NOI / Equity)</div><div class="kpi-value">${fX(moic)}</div></div>
-    </div>
 
-    <div class="card">
-      <div class="card-header"><div class="card-title">💰 ملخص التقييم</div></div>
-      <div class="card-body"><table class="fm-table" style="max-width:480px"><tbody>
-        <tr><td>إجمالي NOI (10 سنوات)</td><td class="pos">${fM(tot_noi)}</td></tr>
-        <tr><td>Terminal Value (NOI Y10 / Cap Rate)</td><td class="pos">${fM(terminal_val)}</td></tr>
-        <tr class="total-row"><td>Enterprise Value (PV)</td><td>${fM(npv_total)}</td></tr>
-        <tr><td>(-) إجمالي الدين</td><td class="neg">${fM(c.cs.debt)}</td></tr>
-        <tr class="grand-row"><td>Equity Value</td><td>${fM(npv_total - c.cs.debt)}</td></tr>
-        <tr><td>إجمالي الاستثمار</td><td>${fM(c.cs.tot)}</td></tr>
-        <tr><td>حقوق الملكية المستثمرة</td><td>${fM(c.cs.equity)}</td></tr>
-        <tr class="highlight-row"><td>MOIC (NOI / Equity)</td><td style="font-weight:800">${fX(moic)}</td></tr>
-        <tr class="highlight-row"><td>Cash Yield Y1 (NOI / Equity)</td><td style="font-weight:800">${fP(c.usali[0].noi/c.cs.equity)}</td></tr>
-      </tbody></table></div>
+  <!-- Market Context Banner -->
+  <div style="background:var(--navy);color:white;border-radius:var(--radius-lg);
+       padding:12px 20px;margin-bottom:14px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:10px;opacity:.6;margin-bottom:2px">معايير التقييم — مكتشفة تلقائياً من الموقع</div>
+      <div style="font-size:13px;font-weight:700">${mktKey} · ${VP.note}</div>
     </div>
+    <div style="margin-right:auto;display:flex;gap:12px;flex-wrap:wrap">
+      <div style="text-align:center;padding:6px 12px;background:rgba(255,255,255,.1);border-radius:8px">
+        <div style="font-size:9px;opacity:.6">WACC المرجعي</div>
+        <div style="font-size:13px;font-weight:800;color:var(--gold-lt)">${fP(VP.wacc_base)}</div>
+      </div>
+      <div style="text-align:center;padding:6px 12px;background:rgba(255,255,255,.1);border-radius:8px">
+        <div style="font-size:9px;opacity:.6">Cap Rate المرجعي</div>
+        <div style="font-size:13px;font-weight:800;color:var(--gold-lt)">${fP(VP.cap_low)} – ${fP(VP.cap_high)}</div>
+      </div>
+      <div style="text-align:center;padding:6px 12px;background:rgba(255,255,255,.1);border-radius:8px">
+        <div style="font-size:9px;opacity:.6">علاوة المخاطر</div>
+        <div style="font-size:13px;font-weight:800;color:var(--gold-lt)">${fP(VP.risk_premium)}</div>
+      </div>
+    </div>
+  </div>
 
-    <div class="card">
-      <div class="card-header"><div class="card-title">📊 Sensitivity — NOI vs Cap Rate vs Value</div></div>
-      <div class="card-body"><div style="overflow-x:auto"><table class="fm-table">
-        <thead><tr>
-          <th style="text-align:right">NOI Y10 \ Cap Rate</th>
-          ${[6,6.5,7,7.5,8,8.5,9].map(r=>`<th>${r}%</th>`).join('')}
-        </tr></thead>
-        <tbody>
-          ${[-20,-10,0,10,20].map(adj => {
-            const adj_noi = terminal_noi * (1 + adj/100);
-            return `<tr ${adj===0?'class="highlight-row"':''}>
-              <td>${adj>=0?'+':''}${adj}% NOI</td>
-              ${[6,6.5,7,7.5,8,8.5,9].map(r=>`<td>${fM(adj_noi/(r/100))}</td>`).join('')}
-            </tr>`;
-          }).join('')}
-        </tbody>
-      </table></div></div>
-    </div>`;
+  <!-- Manual Override -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-header"><div class="card-title">⚙ تعديل يدوي لمعايير التقييم (اختياري)</div></div>
+    <div style="padding:12px 18px;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;background:var(--off-white)">
+      <div class="input-group" style="min-width:160px">
+        <label>WACC المستخدم (%)</label>
+        <input type="number" value="${p.val_wacc!=null?p.val_wacc:(VP.wacc_base*100).toFixed(1)}"
+          step="0.5" min="5" max="30"
+          onchange="updateField('${p.id}','val_wacc',+this.value);renderContent()">
+        <span class="input-hint">المرجعي للسوق: ${fP(VP.wacc_base)}</span>
+      </div>
+      <div class="input-group" style="min-width:160px">
+        <label>Exit Cap Rate المستخدم (%)</label>
+        <input type="number" value="${p.val_cap!=null?p.val_cap:(VP.cap_mid*100).toFixed(1)}"
+          step="0.25" min="4" max="20"
+          onchange="updateField('${p.id}','val_cap',+this.value);renderContent()">
+        <span class="input-hint">النطاق: ${fP(VP.cap_low)} – ${fP(VP.cap_high)}</span>
+      </div>
+      <button class="btn btn-outline" style="font-size:11px"
+        onclick="updateField('${p.id}','val_wacc',null);updateField('${p.id}','val_cap',null);renderContent()">
+        ↺ إعادة للقيم التلقائية
+      </button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+    <div class="kpi-box navy">
+      <div class="kpi-label">WACC المستخدم</div>
+      <div class="kpi-value">${fP(wacc)}</div>
+      <div class="kpi-sub">${p.val_wacc!=null?'يدوي':'تلقائي حسب السوق'}</div>
+    </div>
+    <div class="kpi-box gold">
+      <div class="kpi-label">Exit Cap Rate</div>
+      <div class="kpi-value">${fP(exit_cap)}</div>
+      <div class="kpi-sub">${p.val_cap!=null?'يدوي':'تلقائي'}</div>
+    </div>
+    <div class="kpi-box blue">
+      <div class="kpi-label">Terminal Value</div>
+      <div class="kpi-value">${fM(terminal_val)}</div>
+    </div>
+    <div class="kpi-box green">
+      <div class="kpi-label">Enterprise Value (PV)</div>
+      <div class="kpi-value">${fM(npv_total)}</div>
+    </div>
+    <div class="kpi-box gold">
+      <div class="kpi-label">Equity IRR</div>
+      <div class="kpi-value">${equity_irr!=null?fP(equity_irr):'—'}</div>
+    </div>
+  </div>
+
+  <!-- Summary Table -->
+  <div class="card" style="margin-top:14px">
+    <div class="card-header"><div class="card-title">💰 ملخص التقييم — DCF</div></div>
+    <div class="card-body"><table class="fm-table" style="max-width:520px"><tbody>
+      <tr><td>إجمالي NOI (${p.years} سنوات)</td><td class="pos">${fM(tot_noi)}</td></tr>
+      <tr><td>Terminal Value (NOI Y${p.years} ÷ ${fP(exit_cap)} Cap Rate)</td><td class="pos">${fM(terminal_val)}</td></tr>
+      <tr class="total-row"><td>Enterprise Value (PV بـ WACC ${fP(wacc)})</td><td>${fM(npv_total)}</td></tr>
+      <tr><td>(-) إجمالي الدين</td><td class="neg">${fM(c.cs.debt)}</td></tr>
+      <tr class="grand-row"><td>Equity Value (صافي قيمة حقوق الملكية)</td><td>${fM(npv_total-c.cs.debt)}</td></tr>
+      <tr><td style="height:8px"></td><td></td></tr>
+      <tr><td>إجمالي الاستثمار</td><td>${fM(c.cs.tot)}</td></tr>
+      <tr><td>حقوق الملكية المستثمرة</td><td>${fM(c.cs.equity)}</td></tr>
+      <tr class="highlight-row"><td>MOIC (NOI ÷ Equity)</td><td style="font-weight:800">${fX(moic)}</td></tr>
+      <tr class="highlight-row"><td>Equity IRR (تقديري)</td><td style="font-weight:800">${equity_irr!=null?fP(equity_irr):'—'}</td></tr>
+      <tr class="highlight-row"><td>Cash Yield Y1</td><td style="font-weight:800">${fP(c.usali[0].noi/c.cs.equity)}</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <!-- Sensitivity Matrix -->
+  <div class="card" style="margin-top:14px">
+    <div class="card-header">
+      <div class="card-title">📊 مصفوفة الحساسية — Enterprise Value ($M) حسب NOI و Cap Rate</div>
+      <div style="font-size:11px;color:var(--slate-lt)">النطاق المرجعي للسوق: ${fP(VP.cap_low)} – ${fP(VP.cap_high)}</div>
+    </div>
+    <div class="card-body"><div style="overflow-x:auto"><table class="fm-table">
+      <thead><tr>
+        <th style="text-align:right">NOI Y${p.years} \ Cap Rate</th>
+        ${[...Array(7)].map((_,i)=>{const r=VP.cap_low*100+(i*(VP.cap_high-VP.cap_low)*100/6);
+          return `<th style="${Math.abs(r/100-exit_cap)<0.001?'background:var(--gold);color:var(--navy)':''}">${r.toFixed(1)}%</th>`;}).join('')}
+      </tr></thead>
+      <tbody>
+        ${[-20,-10,-5,0,5,10,20].map(adj => {
+          const adj_noi = terminal_noi*(1+adj/100);
+          return `<tr ${adj===0?'class="highlight-row"':''}>
+            <td>${adj>=0?'+':''}${adj}% NOI → ${fM(adj_noi)}</td>
+            ${[...Array(7)].map((_,i)=>{
+              const r=(VP.cap_low*100+(i*(VP.cap_high-VP.cap_low)*100/6))/100;
+              const ev=adj_noi/r;
+              const isBase=adj===0&&Math.abs(r-exit_cap)<0.001;
+              return `<td style="${isBase?'background:var(--gold);color:var(--navy);font-weight:800':''}">${fM(ev)}</td>`;
+            }).join('')}
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table></div></div>
+  </div>`;
 }
 
 // ─── DASHBOARD TAB ────────────────────────────────────────────────
@@ -3583,7 +3751,7 @@ function initDemo() {
     equity_pct: 25, sofr: 5.25, spread: 2.25,
     tenor: 8, grace: 2, repay_pct: 8.33,
     drawdown_pct: 12.5, target_dscr: 1.20,
-    ga_fixed: 200, ga_pct: 0,
+    ga_fixed: 200, ga_pct: 0, repay_freq: 'semi',
     cost_schedule: [],
     other_exp: [],
     bs_opening: {
@@ -3621,98 +3789,6 @@ window.addEventListener('click', e => {
 });
 
 initDemo();
-</script>
-
-<script>
-// ═══════════════════════════════════════════════════════════════
-// FM Enterprise — Backend Sync Bridge
-// Connects to parent shell (index.html) for save/load operations
-// ═══════════════════════════════════════════════════════════════
-
-// Listen for auth + messages from parent shell
-window.addEventListener('message', (evt) => {
-  const d = evt.data;
-  if (!d?.type) return;
-
-  switch(d.type) {
-    case 'FM_AUTH':
-      // Store auth context
-      window._FM_TOKEN = d.token;
-      window._FM_USER  = d.user;
-      window._FM_API   = d.api;
-      // Request projects from server
-      parent.postMessage({ type:'FM_LOAD_PROJECTS' }, '*');
-      break;
-
-    case 'FM_PROJECTS_LOADED':
-      // Merge server projects into STATE
-      if (d.projects?.length) {
-        d.projects.forEach(p => {
-          const existing = STATE.projects.findIndex(x => x.id === p.id);
-          if (existing >= 0) STATE.projects[existing] = p;
-          else STATE.projects.push(p);
-        });
-        if (!STATE.activeId && STATE.projects.length) {
-          STATE.activeId = STATE.projects[0].id;
-        }
-        renderSidebar();
-        renderContent();
-      }
-      break;
-
-    case 'FM_REQUEST_SYNC':
-      // Parent is requesting all projects for auto-save
-      if (STATE.projects.length) {
-        parent.postMessage({ type:'FM_SYNC_DATA', projects: STATE.projects }, '*');
-      }
-      break;
-  }
-});
-
-// Override createProject to also save to server
-const _origCreate = createProject;
-createProject = function() {
-  _origCreate();
-  // After project creation, save to server
-  const newest = STATE.projects[STATE.projects.length-1];
-  if (newest && window._FM_TOKEN) {
-    parent.postMessage({ type:'FM_SAVE_ONE', project: newest }, '*');
-  }
-};
-
-// Override deleteProject to also delete from server
-const _origDelete = deleteProject;
-deleteProject = function(id) {
-  _origDelete(id);
-  if (window._FM_TOKEN) {
-    parent.postMessage({ type:'FM_DELETE_ONE', id }, '*');
-  }
-};
-
-// Auto-save when switching away or on significant change
-let _saveDebounce = null;
-function triggerSave() {
-  clearTimeout(_saveDebounce);
-  _saveDebounce = setTimeout(() => {
-    if (STATE.projects.length && window._FM_TOKEN) {
-      parent.postMessage({ type:'FM_SYNC_DATA', projects: STATE.projects }, '*');
-    }
-  }, 3000); // 3 second debounce
-}
-
-// Watch for state changes via liveUpdate
-const _origLiveUpdate = liveUpdate;
-liveUpdate = function(id, key, val, type) {
-  _origLiveUpdate(id, key, val, type);
-  triggerSave();
-};
-
-// Add save button to header
-document.addEventListener('DOMContentLoaded', () => {
-  // Already handled by parent shell
-});
-
-console.log('✦ FM Enterprise — Sync Bridge Active');
 </script>
 </body>
 </html>
