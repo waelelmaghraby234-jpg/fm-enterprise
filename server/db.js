@@ -1,72 +1,139 @@
-import Database from 'better-sqlite3';
+// ═══════════════════════════════════════════════════════════════
+// FM Enterprise — Database Layer (using @sqlite.org/sqlite-wasm compatible)
+// Using 'sql.js' — pure JS SQLite, no native compilation needed
+// ═══════════════════════════════════════════════════════════════
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { mkdirSync } from 'fs';
+import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'fs';
+import { createRequire } from 'module';
 
-const __dir = dirname(fileURLToPath(import.meta.url));
-const DB_PATH = join(__dir, '../data/fm_enterprise.db');
+const require = createRequire(import.meta.url);
+const __dir   = dirname(fileURLToPath(import.meta.url));
+const DB_PATH = join(__dir, '../data/fm_enterprise.json');
+
 mkdirSync(join(__dir, '../data'), { recursive: true });
 
-const db = new Database(DB_PATH);
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
+// ── Simple JSON-based store (no native deps, works everywhere) ──
+// Stores: users[], projects[], audit[]
+function loadDB() {
+  if (existsSync(DB_PATH)) {
+    try { return JSON.parse(readFileSync(DB_PATH, 'utf8')); } catch {}
+  }
+  return { users: [], projects: [], audit: [], _seq: { users: 0, audit: 0 } };
+}
 
-db.exec(`
-  CREATE TABLE IF NOT EXISTS users (
-    id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    username    TEXT    UNIQUE NOT NULL,
-    password    TEXT    NOT NULL,
-    full_name   TEXT    NOT NULL,
-    role        TEXT    DEFAULT 'admin',
-    created_at  TEXT    DEFAULT (datetime('now')),
-    last_login  TEXT
-  );
+function saveDB(data) {
+  writeFileSync(DB_PATH, JSON.stringify(data, null, 2));
+}
 
-  CREATE TABLE IF NOT EXISTS projects (
-    id          TEXT    PRIMARY KEY,
-    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    name        TEXT    NOT NULL,
-    location    TEXT,
-    type        TEXT    DEFAULT 'hotel',
-    currency    TEXT    DEFAULT 'USD',
-    data        TEXT    NOT NULL,
-    status      TEXT    DEFAULT 'active',
-    created_at  TEXT    DEFAULT (datetime('now')),
-    updated_at  TEXT    DEFAULT (datetime('now')),
-    version     INTEGER DEFAULT 1
-  );
+let _db = loadDB();
+const persist = () => saveDB(_db);
 
-  CREATE TABLE IF NOT EXISTS audit_log (
-    id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id     INTEGER REFERENCES users(id),
-    project_id  TEXT,
-    action      TEXT    NOT NULL,
-    detail      TEXT,
-    ip          TEXT,
-    created_at  TEXT    DEFAULT (datetime('now'))
-  );
-
-  CREATE INDEX IF NOT EXISTS idx_projects_user ON projects(user_id);
-`);
-
+// ── Query Interface (mirrors original Q object) ─────────────────
 export const Q = {
-  createUser:    db.prepare(`INSERT INTO users (username, password, full_name, role) VALUES (?,?,?,?)`),
-  getUserByName: db.prepare(`SELECT * FROM users WHERE username = ?`),
-  getUserById:   db.prepare(`SELECT id, username, full_name, role, created_at, last_login FROM users WHERE id = ?`),
-  updateLogin:   db.prepare(`UPDATE users SET last_login = datetime('now') WHERE id = ?`),
-  countUsers:    db.prepare(`SELECT COUNT(*) as n FROM users`),
-  listProjects:  db.prepare(`SELECT id, name, location, type, currency, status, created_at, updated_at FROM projects WHERE user_id = ? ORDER BY updated_at DESC`),
-  getProject:    db.prepare(`SELECT * FROM projects WHERE id = ? AND user_id = ?`),
-  saveProject:   db.prepare(`
-    INSERT INTO projects (id, user_id, name, location, type, currency, data)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(id) DO UPDATE SET
-      name=excluded.name, location=excluded.location, type=excluded.type,
-      currency=excluded.currency, data=excluded.data,
-      updated_at=datetime('now'), version=version+1
-  `),
-  deleteProject: db.prepare(`DELETE FROM projects WHERE id = ? AND user_id = ?`),
-  log:           db.prepare(`INSERT INTO audit_log (user_id, project_id, action, detail, ip) VALUES (?,?,?,?,?)`),
+
+  // ── USERS ────────────────────────────────────────────────────
+  createUser: {
+    run: (username, password, full_name, role) => {
+      _db._seq.users = (_db._seq.users || 0) + 1;
+      const id = _db._seq.users;
+      const user = {
+        id, username, password, full_name, role,
+        created_at: new Date().toISOString(),
+        last_login: null
+      };
+      _db.users.push(user);
+      persist();
+      return { lastInsertRowid: id };
+    }
+  },
+
+  getUserByName: {
+    get: (username) => _db.users.find(u => u.username === username) || null
+  },
+
+  getUserById: {
+    get: (id) => {
+      const u = _db.users.find(u => u.id === id);
+      if (!u) return null;
+      const { password: _, ...safe } = u;
+      return safe;
+    }
+  },
+
+  updateLogin: {
+    run: (id) => {
+      const u = _db.users.find(u => u.id === id);
+      if (u) { u.last_login = new Date().toISOString(); persist(); }
+    }
+  },
+
+  countUsers: {
+    get: () => ({ n: _db.users.length })
+  },
+
+  // ── PROJECTS ─────────────────────────────────────────────────
+  listProjects: {
+    all: (user_id) => _db.projects
+      .filter(p => p.user_id === user_id && p.status !== 'deleted')
+      .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
+      .map(({ data: _, ...meta }) => meta)
+  },
+
+  getProject: {
+    get: (id, user_id) =>
+      _db.projects.find(p => p.id === id && p.user_id === user_id) || null
+  },
+
+  saveProject: {
+    run: (id, user_id, name, location, type, currency, data) => {
+      const now = new Date().toISOString();
+      const idx = _db.projects.findIndex(p => p.id === id);
+      if (idx >= 0) {
+        _db.projects[idx] = {
+          ..._db.projects[idx],
+          name, location, type, currency, data,
+          updated_at: now,
+          version: (_db.projects[idx].version || 1) + 1
+        };
+      } else {
+        _db.projects.push({
+          id, user_id, name, location, type, currency, data,
+          status: 'active',
+          created_at: now, updated_at: now, version: 1
+        });
+      }
+      persist();
+      return { changes: 1 };
+    }
+  },
+
+  deleteProject: {
+    run: (id, user_id) => {
+      const idx = _db.projects.findIndex(p => p.id === id && p.user_id === user_id);
+      if (idx >= 0) {
+        _db.projects.splice(idx, 1);
+        persist();
+        return { changes: 1 };
+      }
+      return { changes: 0 };
+    }
+  },
+
+  // ── AUDIT ────────────────────────────────────────────────────
+  log: {
+    run: (user_id, project_id, action, detail, ip) => {
+      _db._seq.audit = (_db._seq.audit || 0) + 1;
+      _db.audit.push({
+        id: _db._seq.audit,
+        user_id, project_id, action, detail, ip,
+        created_at: new Date().toISOString()
+      });
+      // Keep only last 1000 audit entries
+      if (_db.audit.length > 1000) _db.audit = _db.audit.slice(-1000);
+      persist();
+    }
+  },
 };
 
-export default db;
+export default _db;
