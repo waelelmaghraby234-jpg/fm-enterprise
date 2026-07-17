@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: fm-enterprise
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
+    disk:
+      name: fm-data
+      mountPath: /app/data
+      sizeGB: 1
