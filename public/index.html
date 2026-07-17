@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FM Enterprise</title>
+<style>
+:root {
+  --navy:#0B1E3D; --navy2:#142847; --gold:#C8962A; --gold-lt:#E8B84B;
+  --gold-pale:#FDF4E0; --white:#FFFFFF; --off-white:#F7F8FA;
+  --border:#E2E8F0; --green:#057A55; --red:#C81E1E;
+  --blue:#1A56DB; --slate:#4A5568; --slate-lt:#718096;
+  --font:'Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--off-white);color:var(--navy);min-height:100vh;direction:rtl}
+
+/* ── LOGIN PAGE ── */
+.login-page {
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--navy) 0%,#1C3461 100%);
+  padding:20px;
+}
+.login-card {
+  background:white;border-radius:16px;padding:40px;width:100%;max-width:420px;
+  box-shadow:0 20px 60px rgba(0,0,0,.3);
+}
+.login-logo {
+  display:flex;align-items:center;gap:14px;justify-content:center;margin-bottom:32px;
+}
+.login-mark {
+  width:52px;height:52px;background:linear-gradient(135deg,var(--gold),var(--gold-lt));
+  border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:22px;color:var(--navy);
+}
+.login-title{text-align:center}
+.login-title h1{font-size:22px;font-weight:800;color:var(--navy)}
+.login-title p{font-size:12px;color:var(--slate-lt);margin-top:4px;letter-spacing:1px;text-transform:uppercase}
+
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:12px;font-weight:700;color:var(--slate);margin-bottom:6px}
+.form-group input{
+  width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;
+  font-family:var(--font);font-size:14px;color:var(--navy);background:var(--off-white);
+  transition:border-color .15s;direction:ltr;text-align:right;
+}
+.form-group input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,150,42,.12)}
+.btn-login{
+  width:100%;padding:13px;background:linear-gradient(135deg,var(--gold),var(--gold-lt));
+  border:none;border-radius:8px;font-family:var(--font);font-size:15px;font-weight:800;
+  color:var(--navy);cursor:pointer;transition:opacity .15s;margin-top:8px;
+}
+.btn-login:hover{opacity:.92}
+.btn-login:disabled{opacity:.6;cursor:not-allowed}
+.login-error{
+  background:#FEE2E2;border:1px solid #FECACA;border-radius:8px;padding:10px 14px;
+  font-size:13px;color:var(--red);margin-bottom:14px;text-align:center;display:none;
+}
+.login-error.show{display:block}
+.login-setup-note{
+  text-align:center;font-size:12px;color:var(--slate-lt);margin-top:16px;
+  padding-top:16px;border-top:1px solid var(--border);
+}
+
+/* ── MAIN APP (hidden until logged in) ── */
+#app{display:none}
+#app.visible{display:flex;flex-direction:column;min-height:100vh}
+
+/* ── HEADER ── */
+header{
+  background:var(--navy);color:white;display:flex;align-items:center;
+  justify-content:space-between;padding:0 24px;height:56px;
+  position:sticky;top:0;z-index:1000;box-shadow:0 2px 12px rgba(0,0,0,.2);
+}
+.hdr-logo{display:flex;align-items:center;gap:10px}
+.hdr-mark{
+  width:32px;height:32px;background:linear-gradient(135deg,var(--gold),var(--gold-lt));
+  border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:15px;color:var(--navy);
+}
+.hdr-text strong{font-size:14px;font-weight:800}
+.hdr-text span{font-size:9px;color:rgba(255,255,255,.5);display:block;letter-spacing:1.5px;text-transform:uppercase}
+.hdr-actions{display:flex;align-items:center;gap:8px}
+.hdr-user{font-size:12px;color:rgba(255,255,255,.7);padding:0 10px}
+.btn{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 12px;
+  border-radius:7px;border:none;cursor:pointer;font-family:var(--font);
+  font-size:12px;font-weight:600;transition:all .15s;white-space:nowrap;
+}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-lt));color:var(--navy)}
+.btn-ghost{background:rgba(255,255,255,.1);color:white;border:1px solid rgba(255,255,255,.2)}
+.btn-ghost:hover{background:rgba(255,255,255,.18)}
+.btn-outline{background:white;color:var(--navy);border:1.5px solid var(--border)}
+.btn-danger{background:#FEE2E2;color:var(--red);border:1px solid #FECACA}
+.btn-sm{padding:5px 10px;font-size:11px}
+
+/* ── SAVE STATUS ── */
+.save-status{
+  font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600;
+  transition:all .3s;
+}
+.save-status.saved{background:rgba(5,122,85,.2);color:#86EFAC}
+.save-status.saving{background:rgba(200,150,42,.2);color:var(--gold-lt)}
+.save-status.error{background:rgba(200,30,30,.2);color:#FCA5A5}
+
+/* ── CONTENT ── */
+#main-frame{flex:1;border:none;width:100%;height:calc(100vh - 56px)}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(100px);
+  background:var(--navy);color:white;padding:10px 20px;border-radius:40px;
+  font-size:13px;font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.3);
+  z-index:9999;transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+  border:1px solid var(--gold);display:flex;align-items:center;gap:8px;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     LOGIN / SETUP PAGE
+════════════════════════════════════════ -->
+<div class="login-page" id="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-mark">FM</div>
+      <div class="login-title">
+        <h1>FM Enterprise</h1>
+        <p>Institutional Financial Modeling</p>
+      </div>
+    </div>
+
+    <div class="login-error" id="login-error"></div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-form">
+      <div class="form-group">
+        <label>اسم المستخدم</label>
+        <input type="text" id="inp-username" placeholder="أدخل اسم المستخدم" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="inp-password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn-login" id="btn-login" onclick="doLogin()">تسجيل الدخول</button>
+      <div class="login-setup-note">FM Enterprise v1.0 · Institutional Financial Modeling</div>
+    </div>
+
+    <!-- SETUP FORM (first time only) -->
+    <div id="setup-form" style="display:none">
+      <div style="text-align:center;padding:12px;background:var(--gold-pale);border-radius:8px;margin-bottom:20px;font-size:13px;color:var(--navy)">
+        ✦ الإعداد الأول — إنشاء حساب المدير
+      </div>
+      <div class="form-group">
+        <label>الاسم الكامل</label>
+        <input type="text" id="inp-fullname" placeholder="الاسم كاملاً">
+      </div>
+      <div class="form-group">
+        <label>اسم المستخدم</label>
+        <input type="text" id="inp-setup-username" placeholder="username (بدون مسافات)">
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور (8 أحرف على الأقل)</label>
+        <input type="password" id="inp-setup-password" placeholder="اختر كلمة مرور قوية">
+      </div>
+      <div class="form-group">
+        <label>تأكيد كلمة المرور</label>
+        <input type="password" id="inp-setup-confirm" placeholder="أعد كتابة كلمة المرور">
+      </div>
+      <button class="btn-login" id="btn-setup" onclick="doSetup()">إنشاء الحساب والبدء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     MAIN APP SHELL
+════════════════════════════════════════ -->
+<div id="app">
+  <header>
+    <div class="hdr-logo">
+      <div class="hdr-mark">FM</div>
+      <div class="hdr-text">
+        <strong>FM Enterprise</strong>
+        <span>Institutional Financial Modeling</span>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <span class="save-status saved" id="save-status">✓ محفوظ</span>
+      <span class="hdr-user" id="hdr-user"></span>
+      <button class="btn btn-ghost btn-sm" onclick="syncNow()">☁ حفظ الآن</button>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">خروج</button>
+    </div>
+  </header>
+  <iframe id="main-frame" src="app.html"></iframe>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// FM Enterprise — Auth Shell
+// ═══════════════════════════════════════════════════════════════
+const API = '/api';
+let AUTH_TOKEN = localStorage.getItem('fm_token');
+let CURRENT_USER = null;
+let syncTimer = null;
+
+// ── INIT ──────────────────────────────────────────────────────
+async function init() {
+  // Check if setup required
+  try {
+    const r = await fetch(`${API}/auth/setup-required`);
+    const d = await r.json();
+    if (d.required) {
+      document.getElementById('login-form').style.display = 'none';
+      document.getElementById('setup-form').style.display = 'block';
+      return;
+    }
+  } catch(e) {}
+
+  // Try existing token
+  if (AUTH_TOKEN) {
+    const ok = await checkToken();
+    if (ok) { showApp(); return; }
+  }
+  // Show login
+  document.getElementById('login-page').style.display = 'flex';
+}
+
+async function checkToken() {
+  try {
+    const r = await fetch(`${API}/auth/me`, { headers: authHeaders() });
+    if (!r.ok) { clearAuth(); return false; }
+    const d = await r.json();
+    CURRENT_USER = d.user;
+    return true;
+  } catch { clearAuth(); return false; }
+}
+
+// ── LOGIN ────────────────────────────────────────────────────
+async function doLogin() {
+  const username = document.getElementById('inp-username').value.trim();
+  const password = document.getElementById('inp-password').value;
+  if (!username || !password) return showLoginError('يرجى تعبئة جميع الحقول');
+
+  setLoginLoading(true);
+  try {
+    const r = await fetch(`${API}/auth/login`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ username, password })
+    });
+    const d = await r.json();
+    if (!r.ok) { showLoginError(d.error); setLoginLoading(false); return; }
+
+    AUTH_TOKEN    = d.token;
+    CURRENT_USER  = d.user;
+    localStorage.setItem('fm_token', AUTH_TOKEN);
+    showApp();
+    showToast('✦ ' + d.message);
+  } catch { showLoginError('خطأ في الاتصال بالسيرفر'); setLoginLoading(false); }
+}
+
+// ── SETUP (first time) ────────────────────────────────────────
+async function doSetup() {
+  const full_name= document.getElementById('inp-fullname').value.trim();
+  const username = document.getElementById('inp-setup-username').value.trim().toLowerCase();
+  const password = document.getElementById('inp-setup-password').value;
+  const confirm  = document.getElementById('inp-setup-confirm').value;
+
+  if (!full_name||!username||!password) return showLoginError('يرجى تعبئة جميع الحقول');
+  if (password !== confirm) return showLoginError('كلمتا المرور غير متطابقتين');
+  if (password.length < 8)  return showLoginError('كلمة المرور يجب أن تكون 8 أحرف على الأقل');
+  if (!/^[a-z0-9_]+$/.test(username)) return showLoginError('اسم المستخدم: أحرف إنجليزية وأرقام وشرطة سفلية فقط');
+
+  document.getElementById('btn-setup').disabled = true;
+  try {
+    const r = await fetch(`${API}/auth/setup`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ username, password, full_name })
+    });
+    const d = await r.json();
+    if (!r.ok) { showLoginError(d.error); document.getElementById('btn-setup').disabled=false; return; }
+
+    AUTH_TOKEN   = d.token;
+    CURRENT_USER = d.user;
+    localStorage.setItem('fm_token', AUTH_TOKEN);
+    showApp();
+    showToast('✦ ' + d.message);
+  } catch { showLoginError('خطأ في الاتصال'); document.getElementById('btn-setup').disabled=false; }
+}
+
+// ── SHOW APP ──────────────────────────────────────────────────
+function showApp() {
+  document.getElementById('login-page').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('app').classList.add('visible');
+  document.getElementById('hdr-user').textContent = CURRENT_USER?.full_name || '';
+
+  // Pass token + user to the iframe app
+  const iframe = document.getElementById('main-frame');
+  iframe.onload = () => {
+    iframe.contentWindow.postMessage({
+      type: 'FM_AUTH',
+      token: AUTH_TOKEN,
+      user: CURRENT_USER,
+      api: API
+    }, '*');
+  };
+  // If already loaded
+  try { iframe.contentWindow.postMessage({ type:'FM_AUTH', token:AUTH_TOKEN, user:CURRENT_USER, api:API }, '*'); } catch {}
+
+  // Start auto-sync every 60 seconds
+  startAutoSync();
+}
+
+// ── SYNC / SAVE ───────────────────────────────────────────────
+function startAutoSync() {
+  clearInterval(syncTimer);
+  syncTimer = setInterval(syncNow, 60000); // every 60s
+}
+
+async function syncNow() {
+  const iframe = document.getElementById('main-frame');
+  try {
+    // Request projects data from iframe
+    iframe.contentWindow.postMessage({ type:'FM_REQUEST_SYNC' }, '*');
+  } catch(e) {}
+}
+
+// Receive projects from iframe for saving
+window.addEventListener('message', async (evt) => {
+  if (evt.data?.type === 'FM_SYNC_DATA') {
+    await saveProjects(evt.data.projects);
+  }
+  if (evt.data?.type === 'FM_SAVE_ONE') {
+    await saveOneProject(evt.data.project);
+  }
+  if (evt.data?.type === 'FM_DELETE_ONE') {
+    await deleteProject(evt.data.id);
+  }
+  if (evt.data?.type === 'FM_LOAD_PROJECTS') {
+    await loadProjectsToFrame();
+  }
+});
+
+async function saveProjects(projects) {
+  if (!projects?.length) return;
+  setSaveStatus('saving');
+  let ok = 0;
+  for (const p of projects) {
+    try {
+      const r = await fetch(`${API}/projects`, {
+        method:'POST', headers:{...authHeaders(),'Content-Type':'application/json'},
+        body: JSON.stringify({ id:p.id, name:p.name, location:p.location, type:p.type, currency:p.currency, data:p })
+      });
+      if (r.ok) ok++;
+    } catch {}
+  }
+  setSaveStatus(ok === projects.length ? 'saved' : 'error');
+  if (ok > 0) showToast(`☁ تم حفظ ${ok} مشروع`);
+}
+
+async function saveOneProject(p) {
+  setSaveStatus('saving');
+  try {
+    const r = await fetch(`${API}/projects`, {
+      method:'POST', headers:{...authHeaders(),'Content-Type':'application/json'},
+      body: JSON.stringify({ id:p.id, name:p.name, location:p.location||'', type:p.type||'hotel', currency:p.currency||'USD', data:p })
+    });
+    const d = await r.json();
+    setSaveStatus(r.ok ? 'saved' : 'error');
+    if (r.ok) showToast('☁ ' + d.message);
+    else showToast('✗ ' + d.error);
+  } catch { setSaveStatus('error'); }
+}
+
+async function deleteProject(id) {
+  try {
+    await fetch(`${API}/projects/${id}`, { method:'DELETE', headers:authHeaders() });
+  } catch {}
+}
+
+async function loadProjectsToFrame() {
+  try {
+    const r = await fetch(`${API}/projects`, { headers: authHeaders() });
+    const d = await r.json();
+    // Load full data for each project
+    const full = [];
+    for (const p of (d.projects||[])) {
+      const r2 = await fetch(`${API}/projects/${p.id}`, { headers: authHeaders() });
+      const d2 = await r2.json();
+      if (d2.project?.data) full.push(d2.project.data);
+    }
+    document.getElementById('main-frame').contentWindow.postMessage({
+      type: 'FM_PROJECTS_LOADED', projects: full
+    }, '*');
+    if (full.length) showToast(`✓ تم تحميل ${full.length} مشروع من السيرفر`);
+  } catch(e) { console.error('Load error:', e); }
+}
+
+// ── LOGOUT ────────────────────────────────────────────────────
+function doLogout() {
+  if (!confirm('تسجيل الخروج؟')) return;
+  clearAuth();
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-page').style.display = 'flex';
+  document.getElementById('inp-password').value = '';
+  clearInterval(syncTimer);
+  // Reload iframe to clear state
+  document.getElementById('main-frame').src = 'app.html';
+}
+
+// ── HELPERS ───────────────────────────────────────────────────
+function authHeaders() { return { Authorization: `Bearer ${AUTH_TOKEN}` }; }
+function clearAuth() { AUTH_TOKEN=null; CURRENT_USER=null; localStorage.removeItem('fm_token'); }
+function showLoginError(msg) {
+  const el = document.getElementById('login-error');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+function setLoginLoading(v) {
+  const btn = document.getElementById('btn-login');
+  btn.disabled = v; btn.textContent = v ? 'جارٍ التحقق...' : 'تسجيل الدخول';
+}
+function setSaveStatus(state) {
+  const el = document.getElementById('save-status');
+  el.className = 'save-status ' + state;
+  el.textContent = state==='saved'?'✓ محفوظ':state==='saving'?'⟳ يحفظ...':'✗ خطأ في الحفظ';
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (document.getElementById('setup-form').style.display!=='none') doSetup();
+    else doLogin();
+  }
+});
+
+init();
+</script>
+</body>
+</html>

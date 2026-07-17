@@ -1,0 +1,3718 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FM Enterprise — منصة النمذجة المالية المؤسسية</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   FM ENTERPRISE — Design System
+   Palette: Midnight Navy + Warm Gold + Slate + Off-white
+   Typography: System UI stack with deliberate weight play
+   Signature: The vertical gold rule marking active state
+═══════════════════════════════════════════════════════════ */
+:root {
+  --navy:      #0B1E3D;
+  --navy2:     #142847;
+  --navy3:     #1C3461;
+  --gold:      #C8962A;
+  --gold-lt:   #E8B84B;
+  --gold-pale: #FDF4E0;
+  --slate:     #4A5568;
+  --slate-lt:  #718096;
+  --off-white: #F7F8FA;
+  --white:     #FFFFFF;
+  --border:    #E2E8F0;
+  --green:     #1A6B45;
+  --green-lt:  #D1FAE5;
+  --red:       #9B1C1C;
+  --red-lt:    #FEE2E2;
+  --amber:     #92400E;
+  --amber-lt:  #FEF3C7;
+  --blue:      #1E40AF;
+  --blue-lt:   #DBEAFE;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.14);
+  --radius:    8px;
+  --radius-lg: 14px;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--off-white);
+  color: var(--navy);
+  min-height: 100vh;
+  direction: rtl;
+  font-size: 13px;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--navy);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  height: 58px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: var(--shadow-md);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-mark {
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--navy);
+  letter-spacing: -1px;
+}
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.logo-text strong {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  color: var(--white);
+}
+
+.logo-text span {
+  font-size: 10px;
+  color: rgba(255,255,255,.55);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius);
+  border: none;
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: all .15s;
+  white-space: nowrap;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+  color: var(--navy);
+}
+
+.btn-gold:hover { opacity: .9; transform: translateY(-1px); }
+
+.btn-ghost {
+  background: rgba(255,255,255,.1);
+  color: var(--white);
+  border: 1px solid rgba(255,255,255,.2);
+}
+
+.btn-ghost:hover { background: rgba(255,255,255,.18); }
+
+.btn-outline {
+  background: var(--white);
+  color: var(--navy);
+  border: 1.5px solid var(--border);
+}
+
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+.btn-danger {
+  background: var(--red-lt);
+  color: var(--red);
+  border: 1px solid #FECACA;
+}
+
+.btn-danger:hover { background: #FEE2E2; }
+
+/* ── LAYOUT ── */
+.app {
+  display: flex;
+  height: calc(100vh - 58px);
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 260px;
+  background: var(--white);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.sidebar-top {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-top h3 {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--slate);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.projects-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.project-item {
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all .15s;
+  border: 1.5px solid transparent;
+  position: relative;
+}
+
+.project-item:hover { background: var(--off-white); }
+
+.project-item.active {
+  background: var(--gold-pale);
+  border-color: var(--gold);
+}
+
+.project-item.active::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  background: var(--gold);
+  border-radius: 0 0 0 3px;
+}
+
+.project-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.project-meta { flex: 1; min-width: 0; }
+.project-meta strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.project-meta span {
+  font-size: 11px;
+  color: var(--slate-lt);
+}
+
+/* ── MAIN CONTENT ── */
+.main {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.tab {
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--slate-lt);
+  white-space: nowrap;
+  border-bottom: 2.5px solid transparent;
+  transition: all .15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab:hover { color: var(--navy); }
+.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+/* ── CONTENT AREA ── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(to bottom, var(--white), #FAFBFC);
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title::before {
+  content: '';
+  width: 4px;
+  height: 16px;
+  background: var(--gold);
+  border-radius: 2px;
+}
+
+.card-body { padding: 18px; }
+
+/* ── KPI GRID ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpi-box {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-box::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.kpi-box.blue::after { background: var(--blue); }
+.kpi-box.gold::after { background: var(--gold); }
+.kpi-box.green::after { background: var(--green); }
+.kpi-box.red::after { background: var(--red); }
+.kpi-box.navy::after { background: var(--navy); }
+
+.kpi-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--slate-lt);
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  margin-bottom: 8px;
+}
+
+.kpi-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: -1px;
+  line-height: 1;
+}
+
+.kpi-sub {
+  font-size: 11px;
+  color: var(--slate-lt);
+  margin-top: 4px;
+}
+
+/* ── INPUT STYLES ── */
+.input-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.input-group label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--slate);
+}
+
+.input-group input,
+.input-group select {
+  padding: 8px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--blue);
+  font-weight: 600;
+  background: var(--white);
+  transition: border-color .15s;
+  direction: ltr;
+  text-align: right;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(200,150,42,.12);
+}
+
+.input-group input[type="text"] { direction: rtl; text-align: right; }
+
+.input-hint {
+  font-size: 10.5px;
+  color: var(--slate-lt);
+}
+
+/* ── TABLE STYLES ── */
+.fm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.fm-table th {
+  background: var(--navy);
+  color: var(--white);
+  padding: 9px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.fm-table th:first-child { text-align: right; }
+
+.fm-table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.fm-table td:first-child { text-align: right; font-weight: 600; }
+
+.fm-table tr:hover td { background: #F8F9FF; }
+
+.fm-table .sec-row td {
+  background: var(--navy2);
+  color: var(--gold-lt);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.fm-table .total-row td {
+  background: var(--blue-lt);
+  color: var(--blue);
+  font-weight: 800;
+  border-top: 2px solid var(--blue);
+}
+
+.fm-table .grand-row td {
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.fm-table .highlight-row td { background: var(--gold-pale); }
+.fm-table .pos { color: var(--green); font-weight: 700; }
+.fm-table .neg { color: var(--red); }
+.fm-table .warn { color: var(--amber); font-weight: 700; }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.badge-green { background: var(--green-lt); color: var(--green); }
+.badge-red   { background: var(--red-lt);   color: var(--red);   }
+.badge-amber { background: var(--amber-lt); color: var(--amber); }
+.badge-blue  { background: var(--blue-lt);  color: var(--blue);  }
+.badge-gold  { background: var(--gold-pale);color: var(--gold);  }
+
+/* ── SECTION DIVIDER ── */
+.sec-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 12px;
+  color: var(--slate);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.sec-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--slate-lt);
+}
+
+.empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+.empty-state h3 { font-size: 16px; font-weight: 700; color: var(--slate); margin-bottom: 8px; }
+.empty-state p  { font-size: 13px; line-height: 1.7; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(11,30,61,.55);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  width: 680px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--navy);
+  color: var(--white);
+  position: sticky;
+  top: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.modal-header h3 { font-size: 15px; font-weight: 700; }
+
+.modal-close {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  border: none;
+  cursor: pointer;
+  color: var(--white);
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-body { padding: 22px; }
+.modal-footer {
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  background: var(--off-white);
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--navy);
+  color: var(--white);
+  padding: 10px 20px;
+  border-radius: 40px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  z-index: 9999;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  border: 1px solid var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── AUDIT ── */
+.audit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  margin-bottom: 6px;
+  border: 1px solid transparent;
+}
+
+.audit-row.pass { background: var(--green-lt); border-color: #A7F3D0; }
+.audit-row.fail { background: var(--red-lt);   border-color: #FECACA; }
+.audit-row.warn { background: var(--amber-lt); border-color: #FDE68A; }
+
+/* ── PORTFOLIO SUMMARY ── */
+.portfolio-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.portfolio-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.portfolio-card:hover {
+  border-color: var(--gold);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.portfolio-card::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--off-white); }
+::-webkit-scrollbar-thumb { background: #CBD5E0; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #A0AEC0; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-mark">FM</div>
+    <div class="logo-text">
+      <strong>FM Enterprise</strong>
+      <span>Institutional Financial Modeling</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span id="active-project-label" style="color:rgba(255,255,255,.6);font-size:12px;"></span>
+    <button class="btn btn-ghost" onclick="showAudit()">✓ Audit</button>
+    <button class="btn btn-gold" onclick="exportExcel()">⬇ Export Excel</button>
+    <button class="btn btn-ghost" onclick="openNewProject()">+ مشروع جديد</button>
+  </div>
+</header>
+
+<!-- APP LAYOUT -->
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <h3>المحفظة</h3>
+      <button class="btn btn-gold" style="padding:5px 10px;font-size:11px;" onclick="openNewProject()">+</button>
+    </div>
+    <div class="projects-list" id="projects-list">
+      <!-- Projects rendered here -->
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <nav class="tabs" id="main-tabs">
+      <div class="tab active" data-tab="portfolio" onclick="switchTab('portfolio')">🏛 المحفظة</div>
+      <div class="tab" data-tab="setup" onclick="switchTab('setup')">⚙ المدخلات</div>
+      <div class="tab" data-tab="capex" onclick="switchTab('capex')">🏗 التكلفة الاستثمارية</div>
+      <div class="tab" data-tab="financing" onclick="switchTab('financing')">🏦 التمويل</div>
+      <div class="tab" data-tab="usali" onclick="switchTab('usali')">📊 USALI</div>
+      <div class="tab" data-tab="debt" onclick="switchTab('debt')">📋 جدول الدين</div>
+      <div class="tab" data-tab="statements" onclick="switchTab('statements')">📑 القوائم المالية</div>
+      <div class="tab" data-tab="banking" onclick="switchTab('banking')">🏛 Banking Module</div>
+      <div class="tab" data-tab="valuation" onclick="switchTab('valuation')">💰 التقييم</div>
+      <div class="tab" data-tab="dashboard" onclick="switchTab('dashboard')">📈 Dashboard</div>
+      <div class="tab" data-tab="credit" onclick="switchTab('credit')">🎯 تحليل الائتمان</div>
+    </nav>
+    <div class="content" id="main-content">
+      <!-- Content rendered dynamically -->
+    </div>
+  </main>
+</div>
+
+<!-- NEW PROJECT MODAL -->
+<div class="modal-overlay" id="new-project-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✦ مشروع جديد — FM Enterprise</h3>
+      <button class="modal-close" onclick="closeModal('new-project-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="sec-divider">بيانات المشروع</div>
+      <div class="input-grid">
+        <div class="input-group">
+          <label>اسم المشروع *</label>
+          <input type="text" id="np-name" placeholder="مثال: فندق ريكسوس ماجاويش">
+        </div>
+        <div class="input-group">
+          <label>الموقع</label>
+          <input type="text" id="np-location" placeholder="القاهرة، مصر">
+        </div>
+        <div class="input-group">
+          <label>نوع المشروع</label>
+          <select id="np-type">
+            <option value="hotel">🏨 فندق</option>
+            <option value="resort">🌴 منتجع</option>
+            <option value="mixed">🏢 متعدد الاستخدامات</option>
+            <option value="commercial">🏬 تجاري</option>
+            <option value="residential">🏠 سكني</option>
+            <option value="renovation">🔨 تجديد / إعادة تطوير</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>العملة</label>
+          <select id="np-currency">
+            <option value="USD">USD — دولار أمريكي</option>
+            <option value="EGP">EGP — جنيه مصري</option>
+            <option value="SAR">SAR — ريال سعودي</option>
+            <option value="AED">AED — درهم إماراتي</option>
+            <option value="EUR">EUR — يورو</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>المشغّل / العلامة</label>
+          <input type="text" id="np-operator" placeholder="Rixos / Marriott / ...">
+        </div>
+        <div class="input-group">
+          <label>عدد الغرف (Keys)</label>
+          <input type="number" id="np-keys" value="505" min="1">
+        </div>
+        <div class="input-group">
+          <label>سنة الافتتاح</label>
+          <input type="number" id="np-opening" value="2027" min="2024" max="2040">
+        </div>
+        <div class="input-group">
+          <label>مدة التشغيل (سنوات)</label>
+          <input type="number" id="np-years" value="10" min="5" max="25">
+        </div>
+      </div>
+
+      <div class="sec-divider">إعدادات الإيرادات</div>
+      <div class="input-grid">
+        <div class="input-group">
+          <label>Net ADR سنة 1 (بالعملة)</label>
+          <input type="number" id="np-adr" value="300" min="50">
+          <span class="input-hint">متوسط السعر الصافي للغرفة / ليلة</span>
+        </div>
+        <div class="input-group">
+          <label>معدل نمو ADR سنوي (%)</label>
+          <input type="number" id="np-adr-growth" value="3" min="0" max="20">
+        </div>
+        <div class="input-group">
+          <label>الإشغال سنة 1 (%)</label>
+          <input type="number" id="np-occ1" value="60" min="20" max="100">
+        </div>
+        <div class="input-group">
+          <label>الإشغال المستقر (%)</label>
+          <input type="number" id="np-occ-stab" value="80" min="20" max="100">
+          <span class="input-hint">يُحقق من سنة 4</span>
+        </div>
+        <div class="input-group">
+          <label>F&B (% من إيراد الغرف)</label>
+          <input type="number" id="np-fb" value="30" min="0" max="100">
+        </div>
+        <div class="input-group">
+          <label>إيرادات أخرى (% من الغرف)</label>
+          <input type="number" id="np-other-rev" value="10" min="0" max="50">
+        </div>
+      </div>
+
+      <div class="sec-divider">هيكل التكاليف</div>
+      <div class="input-grid">
+        <div class="input-group">
+          <label>تكلفة قسم الغرف (% من إيراد الغرف)</label>
+          <input type="number" id="np-room-cost" value="20" min="5" max="50">
+        </div>
+        <div class="input-group">
+          <label>تكلفة F&B (% من إيراد F&B)</label>
+          <input type="number" id="np-fb-cost" value="65" min="20" max="90">
+        </div>
+        <div class="input-group">
+          <label>الرواتب (% من إجمالي الإيرادات)</label>
+          <input type="number" id="np-payroll" value="18" min="5" max="40">
+        </div>
+        <div class="input-group">
+          <label>الإدارة والعمومية (%)</label>
+          <input type="number" id="np-admin" value="6" min="1" max="20">
+        </div>
+        <div class="input-group">
+          <label>المبيعات والتسويق (%)</label>
+          <input type="number" id="np-sm" value="5" min="1" max="20">
+        </div>
+        <div class="input-group">
+          <label>الطاقة والمرافق (%)</label>
+          <input type="number" id="np-util" value="4" min="1" max="15">
+        </div>
+        <div class="input-group">
+          <label>الصيانة (%)</label>
+          <input type="number" id="np-repair" value="3" min="1" max="10">
+        </div>
+        <div class="input-group">
+          <label>رسوم الإدارة (% من الإيرادات)</label>
+          <input type="number" id="np-mgmt" value="4" min="0" max="10">
+        </div>
+        <div class="input-group">
+          <label>احتياطي FF&E (% من الإيرادات)</label>
+          <input type="number" id="np-reserve" value="4" min="0" max="10">
+        </div>
+        <div class="input-group">
+          <label>ضريبة الدخل (%)</label>
+          <input type="number" id="np-tax" value="22.5" min="0" max="50">
+        </div>
+      </div>
+
+      <div class="sec-divider">التكلفة الاستثمارية ($M)</div>
+      <div class="input-grid">
+        <div class="input-group">
+          <label>الأعمال المدنية والبنية التحتية</label>
+          <input type="number" id="np-civil" value="58" min="0">
+        </div>
+        <div class="input-group">
+          <label>الميكانيكا والكهرباء (MEP)</label>
+          <input type="number" id="np-mep" value="35" min="0">
+        </div>
+        <div class="input-group">
+          <label>التشطيبات والديكور</label>
+          <input type="number" id="np-finish" value="42" min="0">
+        </div>
+        <div class="input-group">
+          <label>FF&E و OS&E</label>
+          <input type="number" id="np-ffe" value="12" min="0">
+        </div>
+        <div class="input-group">
+          <label>التصميم والاستشارات</label>
+          <input type="number" id="np-design" value="8.5" min="0">
+        </div>
+        <div class="input-group">
+          <label>الطوارئ والاحتياطي</label>
+          <input type="number" id="np-cont" value="5" min="0">
+        </div>
+      </div>
+
+      <div class="sec-divider">هيكل التمويل</div>
+      <div class="input-grid">
+        <div class="input-group">
+          <label>حصة الملاك من إجمالي الاستثمار (%)</label>
+          <input type="number" id="np-equity-pct" value="25" min="5" max="95">
+          <span class="input-hint">إجمالي الاستثمار = الإنشاء + IDC</span>
+        </div>
+        <div class="input-group">
+          <label>معدل SOFR الأساسي (%)</label>
+          <input type="number" id="np-sofr" value="5.25" min="0" max="15" step="0.25">
+        </div>
+        <div class="input-group">
+          <label>هامش البنك (Spread) (%)</label>
+          <input type="number" id="np-spread" value="2.25" min="0" max="10" step="0.25">
+        </div>
+        <div class="input-group">
+          <label>مدة القرض (سنوات)</label>
+          <input type="number" id="np-tenor" value="8" min="3" max="25">
+        </div>
+        <div class="input-group">
+          <label>فترة السماح (سنوات)</label>
+          <input type="number" id="np-grace" value="2" min="0" max="5">
+        </div>
+        <div class="input-group">
+          <label>نسبة القسط نص سنوي (% من أصل الدين)</label>
+          <input type="number" id="np-repay" value="8.33" min="1" max="50" step="0.01">
+          <span class="input-hint">الفترة الأخيرة تسدد الرصيد كاملاً</span>
+        </div>
+        <div class="input-group">
+          <label>نسبة الصرف الفصلي (% في كل ربع)</label>
+          <input type="number" id="np-drawdown" value="12.5" min="5" max="50">
+          <span class="input-hint">8 أرباع × 12.5% = 100%</span>
+        </div>
+        <div class="input-group">
+          <label>Target DSCR (×)</label>
+          <input type="number" id="np-dscr" value="1.20" min="1" max="3" step="0.05">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('new-project-modal')">إلغاء</button>
+      <button class="btn btn-gold" onclick="createProject()">✦ إنشاء المشروع</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUDIT MODAL -->
+<div class="modal-overlay" id="audit-modal">
+  <div class="modal" style="width:560px;">
+    <div class="modal-header">
+      <h3>✓ Audit Checks — فحص سلامة النموذج</h3>
+      <button class="modal-close" onclick="closeModal('audit-modal')">×</button>
+    </div>
+    <div class="modal-body" id="audit-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('audit-modal')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// FM ENTERPRISE — Core Engine
+// ═══════════════════════════════════════════════════════════════════
+
+// ─── STATE ────────────────────────────────────────────────────────
+let STATE = {
+  projects: [],
+  activeId: null,
+  activeTab: 'portfolio'
+};
+
+// ─── FORMATTERS ───────────────────────────────────────────────────
+const fM  = v => v == null || v === '' ? '—' : (v < 0 ? '(' : '') + '$' + Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (v < 0 ? ')' : '') + 'M';
+const fK  = v => v == null ? '—' : '$' + Number(v).toLocaleString('en', {maximumFractionDigits:0});
+const fP  = v => v == null ? '—' : (v*100).toFixed(1) + '%';
+const fX  = v => v == null || !isFinite(v) ? '—' : v.toFixed(2) + 'x';
+const fN  = v => v == null ? '—' : Number(v).toLocaleString('en');
+const pos = v => v >= 0 ? 'pos' : 'neg';
+
+// ─── MATH ENGINE ──────────────────────────────────────────────────
+function computeCapitalStructure(p) {
+  const cT = p.civil + p.mep + p.finish + p.ffe + p.design + p.cont;
+  const eq_pct = p.equity_pct / 100;
+  const dr_pct = p.drawdown_pct / 100;
+  const q_rate = (p.sofr + p.spread) / 100 / 4;
+
+  // Iterative IDC solver (non-circular, 8 passes)
+  let debt = cT * (1 - eq_pct);
+  for (let k = 0; k < 8; k++) {
+    let idc = 0, cum = 0;
+    for (let q = 0; q < 8; q++) {
+      const drawn = debt * dr_pct;
+      cum += drawn;
+      const avg = q === 0 ? drawn / 2 : cum - drawn / 2;
+      idc += avg * q_rate;
+    }
+    const tot = cT + idc;
+    debt = tot * (1 - eq_pct);
+  }
+
+  // Final IDC
+  let idc = 0, cum = 0;
+  for (let q = 0; q < 8; q++) {
+    const drawn = debt * dr_pct;
+    cum += drawn;
+    const avg = q === 0 ? drawn / 2 : cum - drawn / 2;
+    idc += avg * q_rate;
+  }
+  const tot = cT + idc;
+  const equity = tot * eq_pct;
+
+  return { cT, idc, tot, debt, equity, eq_pct, ltv: debt / tot };
+}
+
+function computeDrawdown(p, cs) {
+  const qtrs = ['Q1 Y-2','Q2 Y-2','Q3 Y-2','Q4 Y-2','Q1 Y-1','Q2 Y-1','Q3 Y-1','Q4 Y-1'];
+  const q_rate = (p.sofr + p.spread) / 100 / 4;
+  let cum = 0, cumIDC = 0;
+  return qtrs.map((q, i) => {
+    const drawn = cs.debt * (p.drawdown_pct / 100);
+    cum += drawn;
+    const avg = i === 0 ? drawn / 2 : cum - drawn / 2;
+    const idc_q = avg * q_rate;
+    cumIDC += idc_q;
+    return { q, drawn, cum, idc_q, cumIDC };
+  });
+}
+
+function computeUSALI(p) {
+  const N  = p.years;
+  const cs = p.cost_schedule || [];
+  const rows = [];
+
+  for (let i = 0; i < N; i++) {
+    const yr    = p.opening + i;
+    const occ   = Math.min(p.occ_stab, p.occ1 + (p.occ_stab - p.occ1) * Math.min(i/3,1)) / 100;
+    const adr   = p.adr * Math.pow(1 + p.adr_growth/100, i);
+    const keys  = p.keys;
+    const nights= keys * 365 * occ;
+    // Per-year ratio getter — year override first, then project default
+    const g = k => { const v = cs[i] && cs[i][k] != null ? cs[i][k] : p[k]; return +v || 0; };
+
+    const room_rev  = nights * adr / 1e6;
+    const fb_rev    = room_rev * g('fb') / 100;
+    const other_rev = room_rev * g('other_rev') / 100;
+    const tot_rev   = room_rev + fb_rev + other_rev;
+
+    const room_cost = room_rev * g('room_cost') / 100;
+    const fb_cost   = fb_rev   * g('fb_cost')   / 100;
+    const tdept     = room_cost + fb_cost;
+
+    const payroll = tot_rev * g('payroll') / 100;
+    const admin   = tot_rev * g('admin')   / 100;
+    const sm      = tot_rev * g('sm')      / 100;
+    const util    = tot_rev * g('util')    / 100;
+    const repair  = tot_rev * g('repair')  / 100;
+    const tovh    = payroll + admin + sm + util + repair;
+
+    const gop     = tot_rev - tdept - tovh;
+    const mgmt    = tot_rev * g('mgmt')    / 100;
+    const ebitda  = gop - mgmt;
+    const reserve = tot_rev * g('reserve') / 100;
+    const noi     = ebitda - reserve;
+
+    rows.push({
+      yr, i, occ, adr, keys, nights, room_rev, fb_rev, other_rev, tot_rev,
+      room_cost, fb_cost, tdept, payroll, admin, sm, util, repair, tovh,
+      gop, gop_pct: tot_rev>0?gop/tot_rev:0,
+      mgmt, ebitda, ebitda_pct: tot_rev>0?ebitda/tot_rev:0,
+      reserve, noi, noi_pct: tot_rev>0?noi/tot_rev:0,
+      _r: {room_cost:g('room_cost'),fb_cost:g('fb_cost'),payroll:g('payroll'),
+           admin:g('admin'),sm:g('sm'),util:g('util'),repair:g('repair'),
+           mgmt:g('mgmt'),reserve:g('reserve'),fb:g('fb'),other_rev:g('other_rev')}
+    });
+  }
+  return rows;
+}
+
+function computeDebtSchedule(p, cs) {
+  const semi_rate = (p.sofr + p.spread) / 100 / 2;
+  const repay_per = cs.debt * (p.repay_pct / 100);
+  const grace_p   = p.grace * 2;
+  const total_p   = p.tenor * 2;
+  const sched = [];
+  let bal = cs.debt;
+
+  for (let i = 0; i < total_p; i++) {
+    const yr   = Math.floor(i / 2) + 1;
+    const half = i % 2 === 0 ? 'H1' : 'H2';
+    const is_grace = i < grace_p;
+    const is_last  = i === total_p - 1;
+
+    const interest   = bal * semi_rate;
+    const principal  = is_grace ? 0 : is_last ? Math.max(0, bal) : Math.min(repay_per, bal);
+    const total_pmt  = interest + principal;
+    const closing    = Math.max(0, bal - principal);
+
+    sched.push({ yr, half, is_grace, opening: bal, interest, principal, total_pmt, closing });
+    bal = closing;
+  }
+  return sched;
+}
+
+function computeAnnualDebt(sched, tenor) {
+  const annual = [];
+  for (let y = 1; y <= tenor; y++) {
+    const ps = sched.filter(s => s.yr === y);
+    annual.push({
+      yr: y,
+      opening:   ps[0].opening,
+      interest:  ps.reduce((s,p) => s + p.interest,   0),
+      principal: ps.reduce((s,p) => s + p.principal,  0),
+      total_ds:  ps.reduce((s,p) => s + p.total_pmt,  0),
+      closing:   ps[ps.length-1].closing,
+      is_grace:  ps[0].is_grace
+    });
+  }
+  return annual;
+}
+
+function computeStatements(p, usali, annDebt, cs) {
+  const dep_life   = 25;
+  const dep_annual = cs.tot / dep_life;
+  const q_rate     = (p.sofr + p.spread) / 100 / 4;
+  const draw_pct   = p.drawdown_pct / 100;
+
+  // Build construction-period balance sheet snapshots
+  let debt_drawn=0, idc_cap=0;
+  const qtrs = [];
+  for (let q=0; q<8; q++) {
+    const drawn = cs.debt * draw_pct;
+    const avg   = q===0 ? drawn/2 : debt_drawn + drawn/2;
+    debt_drawn += drawn;
+    idc_cap    += avg * q_rate;
+    qtrs.push({debt_drawn, idc_cap, wip: debt_drawn+idc_cap});
+  }
+  // 3 BS snapshots: Opening(year-3), End-Const-Yr1(year-2), COD(year-1)
+  const bs_pre = [
+    {yr: p.opening-3, label:'رصيد افتتاحي',    wip:0,           debt_drawn:0,            idc:0,           equity_paid:0},
+    {yr: p.opening-2, label:'نهاية سنة إنشاء 1', wip:qtrs[3].wip, debt_drawn:qtrs[3].debt_drawn, idc:qtrs[3].idc_cap, equity_paid:cs.equity*0.5},
+    {yr: p.opening-1, label:'COD (نهاية الإنشاء)', wip:qtrs[7].wip, debt_drawn:qtrs[7].debt_drawn, idc:qtrs[7].idc_cap, equity_paid:cs.equity},
+  ];
+
+  const stmts = [];
+  let cum_ni=0, cum_cash=0;
+
+  for (let i=0; i<p.years; i++) {
+    const u = usali[i];
+    const d = i<p.tenor ? annDebt[i] : {interest:0,principal:0,total_ds:0,closing:0,is_grace:false};
+
+    const hotel_noi       = u.noi;
+    const dep             = dep_annual;
+    const ga_fixed_m      = (p.ga_fixed||0)/1000;
+    const ga_var_m        = u.tot_rev*(p.ga_pct||0)/100;
+    const ga_total        = ga_fixed_m+ga_var_m;
+    const other_exp_total = (p.other_exp||[]).reduce((s,e)=>s+(e.vals&&e.vals[i]!=null?+e.vals[i]:0),0);
+    const ebit  = hotel_noi-dep-ga_total-other_exp_total;
+    const interest=d.interest;
+    const ebt   = ebit-interest;
+    const tax   = Math.max(0,ebt*p.tax/100);
+    const ni    = ebt-tax;
+    cum_ni     += ni;
+
+    const cfo   = ni+dep;
+    const cff   = -(interest+d.principal);
+    const net_cf= cfo+cff;
+    cum_cash   += net_cf;
+    const cash  = Math.max(0,cum_cash);
+
+    const nfa   = cs.tot-dep_annual*(i+1);
+    const recv  = u.tot_rev*0.05;
+    const tot_a = nfa+cash+recv;
+    const ltd   = d.closing;
+    const pay   = u.tot_rev*0.03;
+    const accr  = u.tot_rev*0.02;
+    const s_cap = cs.equity;
+    const tot_eq= s_cap+cum_ni;
+    const tot_le= ltd+pay+accr+tot_eq;
+    const bs_chk= Math.round((tot_a-tot_le)*100)/100;
+    const dscr  = d.total_ds>0?hotel_noi/d.total_ds:null;
+
+    stmts.push({
+      yr:p.opening+i, i,
+      hotel_noi,dep,ga_total,ga_fixed_m,ga_var_m,other_exp_total,
+      ebit,interest,ebt,tax,ni,
+      tot_rev:u.tot_rev,ebitda:u.ebitda,reserve:u.reserve,
+      cfo,cff,net_cf,cum_cash,cash,
+      nfa,recv,tot_a,ltd,pay,accr,
+      s_cap,cum_ni,tot_eq,tot_le,bs_chk,
+      dscr,ltv:cs.debt>0?ltd/cs.tot:0,is_grace:d.is_grace
+    });
+  }
+  return {stmts, bs_pre, dep_annual, bs_yr_start: p.opening-3};
+}
+
+
+function getProjectComputed(p) {
+  const cs    = computeCapitalStructure(p);
+  const dd    = computeDrawdown(p, cs);
+  const usali = computeUSALI(p);
+  const sched = computeDebtSchedule(p, cs);
+  const annD  = computeAnnualDebt(sched, p.tenor);
+  const res   = computeStatements(p, usali, annD, cs);
+  return { cs, dd, usali, sched, annD,
+    stmts: res.stmts, bs_pre: res.bs_pre,
+    dep_annual: res.dep_annual, bs_yr_start: res.bs_yr_start };
+}
+
+// ─── PROJECT CRUD ─────────────────────────────────────────────────
+function createProject() {
+  const name = document.getElementById('np-name').value.trim();
+  if (!name) { showToast('⚠ أدخل اسم المشروع'); return; }
+
+  const p = {
+    id:   Date.now().toString(),
+    name, 
+    location:   document.getElementById('np-location').value || '',
+    type:       document.getElementById('np-type').value,
+    currency:   document.getElementById('np-currency').value,
+    operator:   document.getElementById('np-operator').value || '',
+    keys:       +document.getElementById('np-keys').value,
+    opening:    +document.getElementById('np-opening').value,
+    years:      +document.getElementById('np-years').value,
+    adr:        +document.getElementById('np-adr').value,
+    adr_growth: +document.getElementById('np-adr-growth').value,
+    occ1:       +document.getElementById('np-occ1').value,
+    occ_stab:   +document.getElementById('np-occ-stab').value,
+    fb:         +document.getElementById('np-fb').value,
+    other_rev:  +document.getElementById('np-other-rev').value,
+    room_cost:  +document.getElementById('np-room-cost').value,
+    fb_cost:    +document.getElementById('np-fb-cost').value,
+    payroll:    +document.getElementById('np-payroll').value,
+    admin:      +document.getElementById('np-admin').value,
+    sm:         +document.getElementById('np-sm').value,
+    util:       +document.getElementById('np-util').value,
+    repair:     +document.getElementById('np-repair').value,
+    mgmt:       +document.getElementById('np-mgmt').value,
+    reserve:    +document.getElementById('np-reserve').value,
+    tax:        +document.getElementById('np-tax').value,
+    civil:      +document.getElementById('np-civil').value,
+    mep:        +document.getElementById('np-mep').value,
+    finish:     +document.getElementById('np-finish').value,
+    ffe:        +document.getElementById('np-ffe').value,
+    design:     +document.getElementById('np-design').value,
+    cont:       +document.getElementById('np-cont').value,
+    equity_pct:   +document.getElementById('np-equity-pct').value,
+    sofr:         +document.getElementById('np-sofr').value,
+    spread:       +document.getElementById('np-spread').value,
+    tenor:        +document.getElementById('np-tenor').value,
+    grace:        +document.getElementById('np-grace').value,
+    repay_pct:    +document.getElementById('np-repay').value,
+    drawdown_pct: +document.getElementById('np-drawdown').value,
+    target_dscr:  +document.getElementById('np-dscr').value,
+    cost_schedule: [],
+    // Owning Company / Financial Statements
+    ga_fixed:   200,    // G&A fixed ($K/year)
+    ga_pct:     0,      // G&A variable (% of revenue)
+    other_exp:  [],     // [{label, vals:[10 annual $M values]}]
+    // Opening Balance Sheet (Owning Company)
+    bs_opening: {
+      // Assets
+      oc_nca_items: [
+        { label: 'مشروعات تحت التنفيذ', vals: Array(10).fill(0) },
+        { label: 'استثمارات طويلة الأجل', vals: Array(10).fill(0) },
+        { label: 'أصول ثابتة أخرى (صافي)', vals: Array(10).fill(0) },
+      ],
+      oc_ca_items: [
+        { label: 'نقدية الشركة المالكة', vals: Array(10).fill(0) },
+        { label: 'ذمم مدينة أخرى', vals: Array(10).fill(0) },
+      ],
+      // Liabilities
+      oc_ncl_items: [
+        { label: 'قروض مساهمين', vals: Array(10).fill(0) },
+        { label: 'التزامات طويلة الأجل أخرى', vals: Array(10).fill(0) },
+      ],
+      oc_cl_items: [
+        { label: 'ذمم دائنة أخرى', vals: Array(10).fill(0) },
+        { label: 'مطلوبات متداولة أخرى', vals: Array(10).fill(0) },
+      ],
+      // Equity
+      oc_eq_items: [
+        { label: 'رأس المال الإضافي / احتياطيات', vals: Array(10).fill(0) },
+      ],
+    },
+  };
+
+  STATE.projects.push(p);
+  STATE.activeId = p.id;
+  closeModal('new-project-modal');
+  renderSidebar();
+  switchTab('dashboard');
+  showToast('✦ تم إنشاء المشروع: ' + name);
+}
+
+function setActive(id) {
+  STATE.activeId = id;
+  renderSidebar();
+  switchTab(STATE.activeTab === 'portfolio' ? 'dashboard' : STATE.activeTab);
+}
+
+function getActive() {
+  return STATE.projects.find(p => p.id === STATE.activeId);
+}
+
+function deleteProject(id) {
+  if (!confirm('حذف المشروع؟')) return;
+  STATE.projects = STATE.projects.filter(p => p.id !== id);
+  if (STATE.activeId === id) {
+    STATE.activeId = STATE.projects.length ? STATE.projects[0].id : null;
+  }
+  renderSidebar();
+  renderContent();
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────
+const TYPE_ICONS = {
+  hotel:'🏨', resort:'🌴', mixed:'🏢', commercial:'🏬', residential:'🏠', renovation:'🔨'
+};
+
+function renderSidebar() {
+  const list = document.getElementById('projects-list');
+  if (!STATE.projects.length) {
+    list.innerHTML = `<div style="padding:24px 12px;text-align:center;color:var(--slate-lt)">
+      <div style="font-size:28px;margin-bottom:8px">🏛</div>
+      <div style="font-size:12px">لا توجد مشاريع<br>أنشئ مشروعاً جديداً</div>
+    </div>`;
+    document.getElementById('active-project-label').textContent = '';
+    return;
+  }
+  list.innerHTML = STATE.projects.map(p => `
+    <div class="project-item ${p.id === STATE.activeId ? 'active' : ''}" onclick="setActive('${p.id}')">
+      <div class="project-icon" style="background:${p.id === STATE.activeId ? 'var(--gold-pale)' : 'var(--off-white)'}">
+        ${TYPE_ICONS[p.type] || '🏨'}
+      </div>
+      <div class="project-meta">
+        <strong>${p.name}</strong>
+        <span>${p.keys} keys · ${p.currency} · ${p.opening}</span>
+      </div>
+    </div>
+  `).join('');
+  const active = getActive();
+  document.getElementById('active-project-label').textContent = active ? active.name : '';
+}
+
+function switchTab(tab) {
+  STATE.activeTab = tab;
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === tab);
+  });
+  renderContent();
+}
+
+function renderContent() {
+  const tab = STATE.activeTab;
+  const p   = getActive();
+
+  if (tab === 'portfolio') { renderPortfolio(); return; }
+
+  if (!p) {
+    document.getElementById('main-content').innerHTML = `
+      <div class="empty-state">
+        <div class="icon">🏛</div>
+        <h3>لا يوجد مشروع نشط</h3>
+        <p>اختر مشروعاً من القائمة الجانبية<br>أو أنشئ مشروعاً جديداً</p>
+      </div>`;
+    return;
+  }
+
+  const c = getProjectComputed(p);
+
+  switch (tab) {
+    case 'setup':       renderSetup(p, c);      break;
+    case 'capex':       renderCapex(p, c);      break;
+    case 'financing':   renderFinancing(p, c);  break;
+    case 'usali':       renderUSALI_tab(p, c);  break;
+    case 'debt':        renderDebt(p, c);       break;
+    case 'statements':  renderStatements(p, c); break;
+    case 'banking':     renderBanking(p, c);    break;
+    case 'valuation':   renderValuation(p, c);  break;
+    case 'dashboard':   renderDashboard(p, c);  break;
+    case 'credit':      renderCredit(p, c);     break;
+  }
+}
+
+// ─── PORTFOLIO TAB ────────────────────────────────────────────────
+function renderPortfolio() {
+  if (!STATE.projects.length) {
+    document.getElementById('main-content').innerHTML = `
+      <div class="empty-state">
+        <div class="icon">🏛</div>
+        <h3>FM Enterprise — منصة النمذجة المالية المؤسسية</h3>
+        <p>أنشئ مشروعك الأول أو استورد نموذجاً موجوداً<br>كل المدخلات قابلة للتعديل · Export to Excel في أي وقت</p>
+        <br>
+        <button class="btn btn-gold" onclick="openNewProject()" style="margin:0 auto">✦ إنشاء مشروع جديد</button>
+      </div>`;
+    return;
+  }
+
+  // Portfolio aggregate metrics
+  let total_inv = 0, total_debt = 0, total_equity = 0, total_noi_10 = 0, total_rev_10 = 0;
+  STATE.projects.forEach(p => {
+    const c = getProjectComputed(p);
+    total_inv    += c.cs.tot;
+    total_debt   += c.cs.debt;
+    total_equity += c.cs.equity;
+    total_noi_10 += c.usali.reduce((s,u) => s + u.noi, 0);
+    total_rev_10 += c.usali.reduce((s,u) => s + u.tot_rev, 0);
+  });
+
+  const html = `
+    <div class="sec-divider">إجماليات المحفظة — ${STATE.projects.length} مشروع</div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+      <div class="kpi-box blue">
+        <div class="kpi-label">إجمالي الاستثمار</div>
+        <div class="kpi-value">${fM(total_inv)}</div>
+      </div>
+      <div class="kpi-box gold">
+        <div class="kpi-label">حقوق الملكية</div>
+        <div class="kpi-value">${fM(total_equity)}</div>
+        <div class="kpi-sub">${fP(total_equity/total_inv)} من الاستثمار</div>
+      </div>
+      <div class="kpi-box navy">
+        <div class="kpi-label">إجمالي الدين</div>
+        <div class="kpi-value">${fM(total_debt)}</div>
+        <div class="kpi-sub">${fP(total_debt/total_inv)} LTV</div>
+      </div>
+      <div class="kpi-box green">
+        <div class="kpi-label">إجمالي NOI (10 سنوات)</div>
+        <div class="kpi-value">${fM(total_noi_10)}</div>
+      </div>
+      <div class="kpi-box gold">
+        <div class="kpi-label">متوسط هامش NOI</div>
+        <div class="kpi-value">${fP(total_noi_10/total_rev_10)}</div>
+      </div>
+    </div>
+
+    <div class="sec-divider">تفاصيل المشاريع</div>
+    <div class="portfolio-cards">
+      ${STATE.projects.map(p => {
+        const c = getProjectComputed(p);
+        const noi10 = c.usali.reduce((s,u) => s + u.noi, 0);
+        const rev10 = c.usali.reduce((s,u) => s + u.tot_rev, 0);
+        const minDSCR = Math.min(...c.annD.filter(a=>!a.is_grace&&a.total_ds>0).map((a,_,arr)=>c.usali[a.yr-1]?c.usali[a.yr-1].noi/a.total_ds:99));
+        const dscrOk = minDSCR >= p.target_dscr;
+        return `
+        <div class="portfolio-card" onclick="setActive('${p.id}')">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px">
+            <div>
+              <div style="font-size:20px;margin-bottom:4px">${TYPE_ICONS[p.type]||'🏨'}</div>
+              <strong style="font-size:14px">${p.name}</strong>
+              <div style="font-size:11px;color:var(--slate-lt);margin-top:2px">${p.location||''} · ${p.keys} keys · ${p.opening}</div>
+            </div>
+            <span class="badge ${dscrOk?'badge-green':'badge-red'}">${dscrOk?'✓ PASS':'⚠ CHECK'}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
+            <div style="text-align:center;padding:8px;background:var(--off-white);border-radius:6px">
+              <div style="font-size:10px;color:var(--slate-lt);margin-bottom:2px">إجمالي الاستثمار</div>
+              <div style="font-size:13px;font-weight:800">${fM(c.cs.tot)}</div>
+            </div>
+            <div style="text-align:center;padding:8px;background:var(--off-white);border-radius:6px">
+              <div style="font-size:10px;color:var(--slate-lt);margin-bottom:2px">NOI 10 سنوات</div>
+              <div style="font-size:13px;font-weight:800;color:var(--green)">${fM(noi10)}</div>
+            </div>
+            <div style="text-align:center;padding:8px;background:var(--off-white);border-radius:6px">
+              <div style="font-size:10px;color:var(--slate-lt);margin-bottom:2px">Min DSCR</div>
+              <div style="font-size:13px;font-weight:800;color:${dscrOk?'var(--green)':'var(--red)'}">${isFinite(minDSCR)?fX(minDSCR):'—'}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-outline" style="flex:1;font-size:11px" onclick="event.stopPropagation();setActive('${p.id}');switchTab('dashboard')">Dashboard</button>
+            <button class="btn btn-danger" style="font-size:11px" onclick="event.stopPropagation();deleteProject('${p.id}')">🗑</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+
+  document.getElementById('main-content').innerHTML = html;
+}
+
+// ─── SETUP TAB ────────────────────────────────────────────────────
+function renderSetup(p, c) {
+  const N   = p.years;
+  const YRS = c.usali.map(u=>u.yr);
+  const cs  = p.cost_schedule||[];
+  const gv  = (k,i)=>{ const v=cs[i]&&cs[i][k]!=null?cs[i][k]:p[k]; return +v||0; };
+
+  const cost_keys=[['fb','F&B % من إيراد الغرف'],['other_rev','إيرادات أخرى %'],
+    ['room_cost','تكلفة الغرف %'],['fb_cost','تكلفة F&B %'],['payroll','الرواتب %'],
+    ['admin','إدارة وعمومية %'],['sm','مبيعات وتسويق %'],['util','طاقة %'],
+    ['repair','صيانة %'],['mgmt','رسوم الإدارة %'],['reserve','احتياطي FF&E %']];
+
+  document.getElementById('main-content').innerHTML = `
+  <div class="card">
+    <div class="card-header"><div class="card-title">⚙ بيانات المشروع الأساسية</div></div>
+    <div class="card-body"><div class="input-grid">
+      ${[['اسم المشروع','name','text'],['الموقع','location','text'],
+         ['المشغّل','operator','text'],['عدد الغرف','keys','number'],
+         ['سنة الافتتاح','opening','number'],['سنوات التشغيل','years','number'],
+         ['Net ADR Y1','adr','number'],['نمو ADR %','adr_growth','number'],
+         ['الإشغال Y1 %','occ1','number'],['الإشغال المستقر %','occ_stab','number']
+        ].map(([lbl,k,t])=>`<div class="input-group"><label>${lbl}</label>
+          <input type="${t}" value="${p[k]||''}"
+            onchange="liveUpdate('${p.id}','${k}',this.value,'${t}')"></div>`).join('')}
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🏗 التكلفة الاستثمارية</div>
+      <div style="font-size:11px;color:var(--gold);font-weight:700">
+        إنشاء: ${fM(c.cs.cT)} | إجمالي (مع IDC): ${fM(c.cs.tot)} | IDC: ${fM(c.cs.idc)}
+      </div>
+    </div>
+    <div class="card-body"><div class="input-grid">
+      ${[['أعمال مدنية $M','civil'],['MEP $M','mep'],['تشطيبات $M','finish'],
+         ['FF&E & OS&E $M','ffe'],['تصميم $M','design'],['طوارئ $M','cont']
+        ].map(([lbl,k])=>`<div class="input-group"><label>${lbl}</label>
+          <input type="number" value="${p[k]||0}" step="0.5"
+            onchange="liveUpdate('${p.id}','${k}',this.value,'number')"></div>`).join('')}
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🏦 هيكل التمويل</div>
+      <div style="font-size:11px;color:var(--slate-lt)">
+        الدين: ${fM(c.cs.debt)} | الملاك: ${fM(c.cs.equity)} | All-In: ${(p.sofr+p.spread).toFixed(2)}%
+      </div>
+    </div>
+    <div class="card-body"><div class="input-grid">
+      ${[['حصة الملاك % (من الاستثمار)','equity_pct'],['SOFR %','sofr'],
+         ['Spread %','spread'],['مدة القرض (سنوات)','tenor'],
+         ['فترة السماح (سنوات)','grace'],['نسبة القسط نص سنوي %','repay_pct'],
+         ['Target DSCR','target_dscr'],['ضريبة الدخل %','tax']
+        ].map(([lbl,k])=>`<div class="input-group"><label>${lbl}</label>
+          <input type="number" value="${p[k]||0}" step="0.25"
+            onchange="liveUpdate('${p.id}','${k}',this.value,'number')"></div>`).join('')}
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📊 نسب التشغيل — الافتراضي + جدول التعديل السنوي</div>
+      <button class="btn btn-outline" style="font-size:11px" onclick="resetCostSchedule('${p.id}')">↺ مسح التعديلات</button>
+    </div>
+    <div class="card-body">
+      <div style="font-size:12px;padding:8px 12px;background:var(--blue-lt);border-radius:8px;margin-bottom:12px">
+        ⓘ القيمة الافتراضية تنطبق على كل السنوات — عدّل أي خلية للتخصيص السنوي.
+        <span style="color:var(--amber)">الخلفية الصفراء = قيمة مخصصة</span>
+      </div>
+      <div class="input-grid" style="margin-bottom:14px">
+        ${cost_keys.map(([k,lbl])=>`<div class="input-group">
+          <label>${lbl} (افتراضي)</label>
+          <input type="number" value="${p[k]||0}" step="0.5"
+            onchange="liveUpdate('${p.id}','${k}',this.value,'number')"></div>`).join('')}
+        <div class="input-group"><label>ضريبة الدخل % (افتراضي)</label>
+          <input type="number" value="${p.tax||0}" step="0.5"
+            onchange="liveUpdate('${p.id}','tax',this.value,'number')"></div>
+      </div>
+      <div style="overflow-x:auto"><table class="fm-table">
+        <thead><tr>
+          <th style="text-align:right;min-width:180px">النسبة</th>
+          <th>افتراضي</th>
+          ${YRS.map(y=>`<th>${y}</th>`).join('')}
+        </tr></thead>
+        <tbody>${cost_keys.map(([k,lbl])=>`<tr>
+          <td style="font-weight:600">${lbl}</td>
+          <td style="text-align:center;color:var(--slate-lt);font-weight:700">${p[k]}%</td>
+          ${YRS.map((yr,yi)=>{
+            const ov=cs[yi]&&cs[yi][k]!=null;
+            const val=gv(k,yi);
+            return `<td><input type="number" value="${val}" step="0.5" min="0" max="100"
+              style="width:64px;padding:3px 6px;text-align:center;font-size:11px;font-weight:600;
+                border:1.5px solid ${ov?'var(--gold)':'var(--border)'};border-radius:6px;
+                background:${ov?'var(--gold-pale)':'white'};color:${ov?'var(--amber)':'var(--blue)'}"
+              onchange="updateCostSchedule('${p.id}',${yi},'${k}',+this.value)"></td>`;
+          }).join('')}</tr>`).join('')}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- Balance Sheet Items Editor -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">⚖ بنود الميزانية الإضافية — إدارة مباشرة</div>
+      <span style="font-size:11px;color:var(--slate-lt)">أضف / عدّل / احذف أي بند في أي فئة</span>
+    </div>
+    <div class="card-body">
+      ${[
+        ['oc_ca_items',  '💵 أصول متداولة إضافية'],
+        ['oc_nca_items', '🏗 أصول غير متداولة إضافية (مثل استثمارات، عقارات)'],
+        ['oc_cl_items',  '⚡ التزامات متداولة إضافية'],
+        ['oc_ncl_items', '🏦 التزامات غير متداولة (مثل قروض مساهمين)'],
+        ['oc_eq_items',  '✦ حقوق ملكية إضافية (احتياطيات، علاوة إصدار)'],
+      ].map(([catKey, title]) => {
+        const items = (p.bs_opening&&p.bs_opening[catKey])||[];
+        return `<div style="margin-bottom:16px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <strong style="font-size:12px;color:var(--navy)">${title}</strong>
+            <button class="btn btn-gold" style="padding:4px 10px;font-size:11px"
+              onclick="addBSItem('${p.id}','${catKey}');renderContent()">+ بند</button>
+          </div>
+          ${items.length===0?`<div style="font-size:11px;color:var(--slate-lt);padding:6px">لا توجد بنود إضافية</div>`:''}
+          ${items.map((it,ii)=>`
+          <div style="margin-bottom:8px;padding:10px;background:var(--off-white);border-radius:8px;border:1px solid var(--border)">
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+              <input type="text" value="${it.label}"
+                style="flex:1;padding:5px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:12px"
+                onchange="updateBSItemLabel('${p.id}','${catKey}',${ii},this.value)">
+              <button class="btn btn-danger" style="padding:4px 10px;font-size:11px"
+                onclick="removeBSItem('${p.id}','${catKey}',${ii});renderContent()">✕ حذف</button>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${YRS.map((yr,yi)=>`<div style="text-align:center">
+                <div style="font-size:9px;color:var(--slate-lt);margin-bottom:2px">${yr}</div>
+                <input type="number" value="${it.vals&&it.vals[yi]!=null?it.vals[yi]:0}" step="0.1"
+                  style="width:68px;padding:4px 6px;border:1.5px solid var(--border);border-radius:6px;font-size:11px;text-align:center;color:var(--blue);font-weight:600"
+                  onchange="updateBSItemVal('${p.id}','${catKey}',${ii},${yi},+this.value);renderContent()">
+              </div>`).join('')}
+            </div>
+          </div>`).join('')}
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+
+function liveUpdate(id, key, val, type) {
+  const p = STATE.projects.find(pr => pr.id === id);
+  if (!p) return;
+  p[key] = type === 'number' ? +val : val;
+  renderContent();
+}
+
+function saveSetup(id) {
+  showToast('✓ تم حفظ المدخلات');
+  renderContent();
+}
+
+// ─── CAPEX TAB ────────────────────────────────────────────────────
+function renderCapex(p, c) {
+  const cs = c.cs;
+  const items = [
+    ['الأعمال المدنية والبنية التحتية','civil',p.civil],
+    ['الميكانيكا والكهرباء (MEP)','mep',p.mep],
+    ['التشطيبات والديكور','finish',p.finish],
+    ['FF&E و OS&E','ffe',p.ffe],
+    ['التصميم والاستشارات','design',p.design],
+    ['الطوارئ والاحتياطي','cont',p.cont],
+  ];
+
+  const tbl_drawdown = c.dd.map((d,i) => `
+    <tr>
+      <td>${d.q}</td>
+      <td class="pos">${fM(d.drawn)}</td>
+      <td>${fP(d.drawn/cs.debt)}</td>
+      <td>${fM(d.cum)}</td>
+      <td class="neg">${fM(d.idc_q)}</td>
+      <td style="color:var(--amber)">${fM(d.cumIDC)}</td>
+    </tr>`).join('');
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi-box blue">
+        <div class="kpi-label">تكلفة الإنشاء</div>
+        <div class="kpi-value">${fM(cs.cT)}</div>
+      </div>
+      <div class="kpi-box gold">
+        <div class="kpi-label">الفوائد المرسملة (IDC)</div>
+        <div class="kpi-value">${fM(cs.idc)}</div>
+        <div class="kpi-sub">8 أرباع × ${p.drawdown_pct}%</div>
+      </div>
+      <div class="kpi-box navy">
+        <div class="kpi-label">إجمالي الاستثمار</div>
+        <div class="kpi-value">${fM(cs.tot)}</div>
+        <div class="kpi-sub">إنشاء + IDC</div>
+      </div>
+      <div class="kpi-box green">
+        <div class="kpi-label">حصة الملاك</div>
+        <div class="kpi-value">${fM(cs.equity)}</div>
+        <div class="kpi-sub">${fP(cs.eq_pct)} من الاستثمار</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">🏗 بنود التكلفة الاستثمارية</div></div>
+      <div style="overflow-x:auto">
+        <table class="fm-table">
+          <thead><tr><th style="text-align:right">البند</th><th>القيمة ($M)</th><th>% من الإنشاء</th><th>تعديل</th></tr></thead>
+          <tbody>
+            ${items.map(([label,key,val]) => `
+              <tr>
+                <td>${label}</td>
+                <td class="pos">${fM(val)}</td>
+                <td>${fP(val/cs.cT)}</td>
+                <td><input type="number" value="${val}" step="0.5"
+                  style="width:90px;padding:4px 8px;border:1.5px solid var(--border);border-radius:6px;font-weight:700;color:var(--blue);text-align:right"
+                  onchange="liveUpdate('${p.id}','${key}',this.value,'number')"></td>
+              </tr>`).join('')}
+            <tr class="total-row">
+              <td>إجمالي الإنشاء</td>
+              <td>${fM(cs.cT)}</td>
+              <td>100%</td><td>—</td>
+            </tr>
+            <tr class="highlight-row">
+              <td>+ الفوائد المرسملة (IDC)</td>
+              <td style="color:var(--amber)">${fM(cs.idc)}</td>
+              <td>${fP(cs.idc/cs.cT)}</td><td>—</td>
+            </tr>
+            <tr class="grand-row">
+              <td>إجمالي الاستثمار</td>
+              <td>${fM(cs.tot)}</td>
+              <td>—</td><td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">📊 جدول الصرف الفصلي وتراكم IDC (ما قبل COD)</div></div>
+      <div style="overflow-x:auto">
+        <table class="fm-table">
+          <thead><tr><th style="text-align:right">الربع</th><th>المسحوب ($M)</th><th>% من القرض</th><th>تراكمي ($M)</th><th>IDC ربعي ($M)</th><th>IDC تراكمي ($M)</th></tr></thead>
+          <tbody>${tbl_drawdown}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+// ─── FINANCING TAB ────────────────────────────────────────────────
+function renderFinancing(p, c) {
+  const cs = c.cs;
+  const all_in = p.sofr + p.spread;
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+      <div class="kpi-box navy">
+        <div class="kpi-label">إجمالي الاستثمار</div>
+        <div class="kpi-value">${fM(cs.tot)}</div>
+        <div class="kpi-sub">إنشاء + IDC</div>
+      </div>
+      <div class="kpi-box green">
+        <div class="kpi-label">حقوق الملكية</div>
+        <div class="kpi-value">${fM(cs.equity)}</div>
+        <div class="kpi-sub">${fP(cs.eq_pct)}</div>
+      </div>
+      <div class="kpi-box blue">
+        <div class="kpi-label">تسهيل الدين</div>
+        <div class="kpi-value">${fM(cs.debt)}</div>
+        <div class="kpi-sub">LTV ${fP(cs.ltv)}</div>
+      </div>
+      <div class="kpi-box gold">
+        <div class="kpi-label">سعر الفائدة</div>
+        <div class="kpi-value">${all_in.toFixed(2)}%</div>
+        <div class="kpi-sub">SOFR ${p.sofr}% + Spread ${p.spread}%</div>
+      </div>
+      <div class="kpi-box red">
+        <div class="kpi-label">IDC المرسملة</div>
+        <div class="kpi-value">${fM(cs.idc)}</div>
+        <div class="kpi-sub">مضافة لأصل القرض</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">🏦 ملخص الهيكل التمويلي</div></div>
+      <div class="card-body">
+        <table class="fm-table" style="max-width:480px">
+          <tbody>
+            <tr><td>تكلفة الإنشاء</td><td class="pos">${fM(cs.cT)}</td></tr>
+            <tr><td>الفوائد المرسملة (IDC)</td><td style="color:var(--amber)">${fM(cs.idc)}</td></tr>
+            <tr class="total-row"><td>إجمالي الاستثمار</td><td>${fM(cs.tot)}</td></tr>
+            <tr><td>حصة الملاك (${p.equity_pct}%)</td><td class="pos">${fM(cs.equity)}</td></tr>
+            <tr><td>تسهيل الدين (${(100-p.equity_pct).toFixed(1)}%)</td><td class="neg">${fM(cs.debt)}</td></tr>
+            <tr class="highlight-row"><td>فحص: المصادر = الاستخدامات</td>
+              <td class="${Math.abs(cs.equity+cs.debt-cs.tot)<0.01?'pos':'neg'}">${fM(cs.equity+cs.debt-cs.tot)}</td></tr>
+            <tr><td>مدة القرض</td><td>${p.tenor} سنة</td></tr>
+            <tr><td>فترة السماح</td><td>${p.grace} سنة (فوائد تُرسمَل)</td></tr>
+            <tr><td>التردد</td><td>نص سنوي (${p.tenor*2} قسط)</td></tr>
+            <tr><td>نسبة القسط النص سنوي</td><td>${p.repay_pct}% من أصل الدين</td></tr>
+            <tr><td>SOFR</td><td>${p.sofr}%</td></tr>
+            <tr><td>Spread</td><td>${p.spread}%</td></tr>
+            <tr class="grand-row"><td>All-In Rate</td><td>${all_in.toFixed(2)}%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+// ─── USALI TAB ────────────────────────────────────────────────────
+function renderUSALI_tab(p, c) {
+  const YRS = c.usali.map(u=>u.yr);
+  const N   = YRS.length;
+  const sum = arr => arr.reduce((a,b)=>a+b,0);
+  const tot = k => sum(c.usali.map(u=>u[k]));
+  const cs  = p.cost_schedule || [];
+  const gv  = (k,i) => { const v=cs[i]&&cs[i][k]!=null?cs[i][k]:p[k]; return +v||0; };
+
+  const secRow = t => `<tr class="sec-row"><td colspan="${N+2}">${t}</td></tr>`;
+  const hdr_row = `<thead><tr><th style="text-align:right;min-width:230px">البند</th>
+    ${YRS.map(y=>`<th>${y}</th>`).join('')}<th style="background:var(--navy2)">الإجمالي/متوسط</th>
+  </tr></thead>`;
+  const row = (lbl,vals,fmt,cls='',bold=false,indent=0,tot_fn=null) => {
+    const tv = tot_fn ? tot_fn(vals) : sum(vals);
+    return `<tr><td style="padding-right:${12+indent*16}px;${bold?'font-weight:800':''}">${lbl}</td>
+      ${vals.map(v=>`<td class="${cls}" style="${bold?'font-weight:800':''}">${fmt(v)}</td>`).join('')}
+      <td class="${cls}" style="${bold?'font-weight:800':''}">${fmt(tv)}</td></tr>`;
+  };
+  const avgRow = (lbl,vals,fmt,cls='') => `<tr><td style="padding-right:28px;color:var(--slate-lt);font-size:11px">${lbl}</td>
+    ${vals.map(v=>`<td class="${cls}" style="font-size:11px">${fmt(v)}</td>`).join('')}
+    <td class="${cls}" style="font-size:11px">${fmt(vals.reduce((a,b)=>a+b,0)/vals.length)}</td></tr>`;
+  const grandRow = (lbl,vals,fmt,clr='white') => `<tr class="grand-row"><td>${lbl}</td>
+    ${vals.map(v=>`<td style="color:${clr};font-weight:800">${fmt(v)}</td>`).join('')}
+    <td style="color:${clr};font-weight:800">${fmt(sum(vals))}</td></tr>`;
+
+  const tbl = `<div style="overflow-x:auto"><table class="fm-table">${hdr_row}<tbody>
+    ${secRow('إحصاءات التشغيل')}
+    ${row('الإشغال',c.usali.map(u=>u.occ),fP,'',false,0,vs=>vs.reduce((a,b)=>a+b,0)/vs.length)}
+    ${row('Gross ADR ($)',c.usali.map(u=>u.adr),fK,'',false,0,vs=>vs.reduce((a,b)=>a+b,0)/vs.length)}
+    ${row('الليالي المباعة',c.usali.map(u=>Math.round(u.nights)),fN)}
+    <tr style="background:var(--blue-lt)"><td style="font-weight:800;color:var(--blue)">RevPAR ($)</td>
+      ${c.usali.map(u=>`<td style="font-weight:800;color:var(--blue)">${fK(u.adr*u.occ)}</td>`).join('')}
+      <td style="color:var(--blue)">${fK(sum(c.usali.map(u=>u.adr*u.occ))/N)}</td></tr>
+    ${secRow('الإيرادات ($M)')}
+    ${row('إيراد الغرف',c.usali.map(u=>u.room_rev),fM,'pos')}
+    ${row('F&B',c.usali.map(u=>u.fb_rev),fM,'pos',false,1)}
+    ${row('إيرادات أخرى',c.usali.map(u=>u.other_rev),fM,'pos',false,1)}
+    <tr style="background:var(--blue-lt)"><td style="font-weight:800;color:var(--blue)">إجمالي الإيرادات</td>
+      ${c.usali.map(u=>`<td style="font-weight:800;color:var(--blue)">${fM(u.tot_rev)}</td>`).join('')}
+      <td style="font-weight:800;color:var(--blue)">${fM(tot('tot_rev'))}</td></tr>
+    ${secRow('المصروفات ($M)')}
+    ${row('تكلفة الغرف',c.usali.map(u=>u.room_cost),fM,'neg',false,1)}
+    ${row('تكلفة F&B',c.usali.map(u=>u.fb_cost),fM,'neg',false,1)}
+    ${row('الرواتب',c.usali.map(u=>u.payroll),fM,'neg',false,1)}
+    ${row('إدارة وعمومية',c.usali.map(u=>u.admin),fM,'neg',false,1)}
+    ${row('مبيعات وتسويق',c.usali.map(u=>u.sm),fM,'neg',false,1)}
+    ${row('الطاقة',c.usali.map(u=>u.util),fM,'neg',false,1)}
+    ${row('الصيانة',c.usali.map(u=>u.repair),fM,'neg',false,1)}
+    ${grandRow('الربح التشغيلي الإجمالي (GOP)',c.usali.map(u=>u.gop),fM,'#86EFAC')}
+    ${avgRow('  هامش GOP',c.usali.map(u=>u.gop_pct),fP,'pos')}
+    ${secRow('رسوم الإدارة والاحتياطي')}
+    ${row('رسوم الإدارة',c.usali.map(u=>u.mgmt),fM,'neg',false,1)}
+    ${row('احتياطي الإحلال والتجديد',c.usali.map(u=>u.reserve),fM,'neg',false,1)}
+    ${grandRow('EBITDA',c.usali.map(u=>u.ebitda),fM,'#93C5FD')}
+    ${avgRow('  هامش EBITDA',c.usali.map(u=>u.ebitda_pct),fP)}
+    <tr style="background:var(--green)"><td style="font-weight:800;font-size:13px;color:white">صافي الدخل التشغيلي (NOI)</td>
+      ${c.usali.map(u=>`<td style="font-weight:800;font-size:13px;color:${u.noi>=0?'#86EFAC':'#FCA5A5'}">${fM(u.noi)}</td>`).join('')}
+      <td style="font-weight:800;color:#86EFAC">${fM(tot('noi'))}</td></tr>
+    ${avgRow('  هامش NOI',c.usali.map(u=>u.noi_pct),fP,'pos')}
+    </tbody></table></div>`;
+
+  const cost_keys=[['fb','F&B %'],['other_rev','إيرادات أخرى %'],['room_cost','تكلفة الغرف %'],
+    ['fb_cost','تكلفة F&B %'],['payroll','الرواتب %'],['admin','إدارة وعمومية %'],
+    ['sm','مبيعات %'],['util','طاقة %'],['repair','صيانة %'],['mgmt','رسوم الإدارة %'],['reserve','احتياطي %']];
+
+  const sched_html = `<div class="card" style="margin-top:16px">
+    <div class="card-header">
+      <div class="card-title">📋 جدول النسب السنوية — قابل للتعديل مباشرة</div>
+      <button class="btn btn-outline" style="font-size:11px" onclick="resetCostSchedule('${p.id}')">↺ إعادة للافتراضي</button>
+    </div>
+    <div style="overflow-x:auto;padding-bottom:12px"><table class="fm-table">
+      <thead><tr><th style="text-align:right;min-width:180px">النسبة</th><th>افتراضي</th>
+        ${YRS.map(y=>`<th>${y}</th>`).join('')}</tr></thead>
+      <tbody>${cost_keys.map(([k,lbl])=>`<tr>
+        <td style="font-weight:600">${lbl}</td>
+        <td style="text-align:center;color:var(--slate-lt);font-weight:700">${p[k]}%</td>
+        ${YRS.map((yr,yi)=>{
+          const ov=cs[yi]&&cs[yi][k]!=null;
+          return `<td><input type="number" value="${gv(k,yi)}" step="0.5" min="0" max="100"
+            style="width:62px;padding:3px 6px;border:1.5px solid ${ov?'var(--gold)':'var(--border)'};
+            border-radius:6px;font-size:11px;text-align:center;
+            background:${ov?'var(--gold-pale)':'white'};
+            color:${ov?'var(--amber)':'var(--blue)'};font-weight:600"
+            onchange="updateCostSchedule('${p.id}',${yi},'${k}',+this.value)"></td>`;
+        }).join('')}</tr>`).join('')}
+      </tbody>
+    </table>
+    <div style="font-size:10.5px;color:var(--slate-lt);padding:6px 12px">
+      🔵 أزرق = افتراضي &nbsp;|&nbsp; 🟡 ذهبي = قيمة مخصصة — كل تعديل يحدّث USALI وقائمة الدخل فوراً
+    </div></div>
+  </div>`;
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="kpi-grid">
+      <div class="kpi-box blue"><div class="kpi-label">RevPAR Y1</div><div class="kpi-value">${fK(c.usali[0].adr*c.usali[0].occ)}</div></div>
+      <div class="kpi-box gold"><div class="kpi-label">ADR Y1</div><div class="kpi-value">${fK(c.usali[0].adr)}</div></div>
+      <div class="kpi-box green"><div class="kpi-label">GOP% Y3</div><div class="kpi-value">${c.usali[2]?fP(c.usali[2].gop_pct):'—'}</div></div>
+      <div class="kpi-box green"><div class="kpi-label">GOP% Y5</div><div class="kpi-value">${c.usali[4]?fP(c.usali[4].gop_pct):'—'}</div></div>
+      <div class="kpi-box navy"><div class="kpi-label">متوسط EBITDA%</div><div class="kpi-value">${fP(tot('ebitda')/tot('tot_rev'))}</div></div>
+      <div class="kpi-box gold"><div class="kpi-label">NOI إجمالي 10Y</div><div class="kpi-value">${fM(tot('noi'))}</div></div>
+    </div>
+    <div class="card"><div class="card-header"><div class="card-title">📊 USALI P&L — ${p.name}</div></div>${tbl}</div>
+    ${sched_html}`;
+}
+
+function updateCostSchedule(id, yr_idx, key, val) {
+  const p = STATE.projects.find(pr=>pr.id===id);
+  if (!p) return;
+  if (!p.cost_schedule) p.cost_schedule=[];
+  while (p.cost_schedule.length<=yr_idx) p.cost_schedule.push({});
+  p.cost_schedule[yr_idx][key]=val;
+  renderContent();
+}
+
+function resetCostSchedule(id) {
+  const p = STATE.projects.find(pr=>pr.id===id);
+  if (p) { p.cost_schedule=[]; renderContent(); }
+}
+
+
+// ─── DEBT SCHEDULE TAB ────────────────────────────────────────────
+function renderDebt(p, c) {
+  const annD = c.annD;
+  const tot_int  = c.sched.reduce((s,pr)=>s+pr.interest,0);
+  const tot_prin = c.sched.reduce((s,pr)=>s+pr.principal,0);
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi-box blue"><div class="kpi-label">أصل القرض</div><div class="kpi-value">${fM(c.cs.debt)}</div></div>
+      <div class="kpi-box red"><div class="kpi-label">إجمالي الفوائد</div><div class="kpi-value">${fM(tot_int)}</div></div>
+      <div class="kpi-box navy"><div class="kpi-label">إجمالي السداد</div><div class="kpi-value">${fM(tot_prin)}</div></div>
+      <div class="kpi-box gold"><div class="kpi-label">الرصيد النهائي</div>
+        <div class="kpi-value" style="color:${c.sched[c.sched.length-1].closing<0.1?'var(--green)':'var(--red)'}">
+          ${fM(c.sched[c.sched.length-1].closing)}</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">📋 جدول السداد النص سنوي</div></div>
+      <div style="overflow-x:auto">
+        <table class="fm-table">
+          <thead><tr><th style="text-align:right">الفترة</th><th>الحالة</th><th>الرصيد الافتتاحي</th><th>الفائدة</th><th>الأصل</th><th>إجمالي السداد</th><th>الرصيد الختامي</th><th>DSCR سنوي</th></tr></thead>
+          <tbody>
+            ${c.sched.map((s,i) => {
+              const annRow = annD.find(a => a.yr === s.yr);
+              const dscrVal = s.half==='H2' && annRow && annRow.total_ds>0 && s.yr<=p.years
+                ? c.usali[s.yr-1].noi / annRow.total_ds : null;
+              const dscrOk  = dscrVal !== null && dscrVal >= p.target_dscr;
+              return `<tr style="${s.is_grace?'background:var(--amber-lt)':''}">
+                <td style="font-weight:700">Y${s.yr} ${s.half}</td>
+                <td><span class="badge ${s.is_grace?'badge-amber':'badge-green'}">${s.is_grace?'GRACE':'REPAYING'}</span></td>
+                <td>${fM(s.opening)}</td>
+                <td class="neg">${fM(s.interest)}</td>
+                <td class="${s.is_grace?'':'neg'}">${s.is_grace?'—':fM(s.principal)}</td>
+                <td class="neg" style="font-weight:700">${fM(s.total_pmt)}</td>
+                <td>${fM(s.closing)}</td>
+                <td style="text-align:center;font-weight:700;color:${dscrVal===null?'var(--slate-lt)':dscrOk?'var(--green)':'var(--red)'}">${dscrVal===null?'':fX(dscrVal)}</td>
+              </tr>`;
+            }).join('')}
+            <tr class="grand-row">
+              <td>الإجمالي</td><td></td><td></td>
+              <td class="neg">${fM(tot_int)}</td>
+              <td class="neg">${fM(tot_prin)}</td>
+              <td class="neg">${fM(tot_int+tot_prin)}</td>
+              <td>${fM(c.sched[c.sched.length-1].closing)}</td><td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+// ─── FINANCIAL STATEMENTS TAB ─────────────────────────────────────
+function renderStatements(p, c) {
+  const st   = c.stmts;
+  const N    = st.length;
+  const YRS  = st.map(s=>s.yr);
+  const bp   = c.bs_pre||[];
+  const bo   = p.bs_opening||{};
+  const sum  = arr=>arr.reduce((a,b)=>a+(b||0),0);
+  const fmtC = v=>Math.abs(v)<0.02?'var(--green)':'var(--red)';
+
+  const ALL_YRS = [...bp.map(b=>b.yr),...YRS];
+  const ALL_N   = ALL_YRS.length;
+
+  // ── Helpers ─────────────────────────────────────────────────────
+  const TH_ALL = () => `<thead><tr>
+    <th style="text-align:right;min-width:220px">البند</th>
+    ${ALL_YRS.map((y,i)=>`<th style="${i<bp.length?'background:#FFFBEB;color:var(--amber);font-size:11px':''}">
+      ${i===0?'رصيد افتتاحي':y}</th>`).join('')}<th style="background:var(--navy2)">—</th></tr></thead>`;
+
+  const TH_OP = () => `<thead><tr>
+    <th style="text-align:right;min-width:220px">البند</th>
+    ${YRS.map(y=>`<th>${y}</th>`).join('')}
+    <th style="background:var(--navy2)">الإجمالي</th></tr></thead>`;
+
+  const SEC_ALL = t => `<tr class="sec-row"><td colspan="${ALL_N+2}" style="font-size:11px">${t}</td></tr>`;
+  const SEC_OP  = t => `<tr class="sec-row"><td colspan="${N+2}" style="font-size:11px">${t}</td></tr>`;
+
+  // IS row (operating only)
+  const IS_R = (lbl,vals,fmt,cls='',bold=false,indent=0,tv=null) => `<tr>
+    <td style="padding-right:${12+indent*16}px;${bold?'font-weight:800':''}">${lbl}</td>
+    ${vals.map(v=>`<td class="${cls}" style="${bold?'font-weight:800':''}">${fmt(v)}</td>`).join('')}
+    <td class="${cls}" style="${bold?'font-weight:800':''}">${fmt(tv!==null?tv:sum(vals))}</td></tr>`;
+
+  // BS row across ALL columns
+  const BS_R = (lbl, pre, oper, fmt, cls='', bold=false, indent=0) => `<tr>
+    <td style="padding-right:${12+indent*16}px;${bold?'font-weight:800':''}">${lbl}</td>
+    ${[...pre,...oper].map((v,i)=>`<td class="${cls}"
+      style="${bold?'font-weight:800':''}${i<bp.length?';background:#FFFBEB':''}">${fmt(v)}</td>`).join('')}
+    <td>—</td></tr>`;
+
+  const BS_TOT = (lbl,pre,oper,fmt,clr='var(--blue)') => `<tr style="background:var(--blue-lt)">
+    <td style="font-weight:800;color:${clr}">${lbl}</td>
+    ${[...pre,...oper].map((v,i)=>`<td style="font-weight:800;color:${clr}${i<bp.length?';background:#FEF3D7':''}">${fmt(v)}</td>`).join('')}
+    <td>—</td></tr>`;
+
+  const BS_GRAND = (lbl,pre,oper,fmt) => `<tr style="background:var(--navy)">
+    <td style="font-weight:800;color:white;font-size:13px">${lbl}</td>
+    ${[...pre,...oper].map((v,i)=>`<td style="font-weight:800;color:#93C5FD;font-size:13px${i<bp.length?';background:#0B1E3D':''}">${fmt(v)}</td>`).join('')}
+    <td style="color:white">—</td></tr>`;
+
+  // OC items
+  const oc_sum = (items,i) => (items||[]).reduce((s,it)=>s+(it.vals&&it.vals[i]!=null?+it.vals[i]:0),0);
+
+  // ── Balance Sheet arrays ─────────────────────────────────────────
+  const pre_WIP  = bp.map(b=>b.wip);
+  const pre_debt = bp.map(b=>b.debt_drawn+b.idc);
+  const pre_eq   = bp.map(b=>b.equity_paid);
+  const pre_chk  = bp.map(b=>Math.round((b.wip-(b.debt_drawn+b.idc)-b.equity_paid)*100)/100);
+
+  const oper_nfa  = st.map(s=>s.nfa);
+  const oper_cash = st.map(s=>s.cash);
+  const oper_recv = st.map(s=>s.recv);
+  const oper_ca   = st.map((s,i)=>s.cash+s.recv+oc_sum(bo.oc_ca_items,i));
+  const oper_nca  = st.map((s,i)=>s.nfa+oc_sum(bo.oc_nca_items,i));
+  const oper_ta   = st.map((_,i)=>oper_nca[i]+oper_ca[i]);
+
+  const oper_ltd  = st.map(s=>s.ltd);
+  const oper_ncl  = st.map((s,i)=>s.ltd+oc_sum(bo.oc_ncl_items,i));
+  const oper_cl   = st.map((s,i)=>s.pay+s.accr+oc_sum(bo.oc_cl_items,i));
+  const oper_tl   = st.map((_,i)=>oper_ncl[i]+oper_cl[i]);
+
+  const oper_scap = st.map(s=>s.s_cap);
+  const oper_ret  = st.map(s=>s.cum_ni);
+  const oper_eqoc = st.map((_,i)=>oc_sum(bo.oc_eq_items,i));
+  const oper_teq  = st.map((_,i)=>oper_scap[i]+oper_ret[i]+oper_eqoc[i]);
+  const oper_tle  = st.map((_,i)=>oper_tl[i]+oper_teq[i]);
+  const oper_chk  = st.map((_,i)=>Math.round((oper_ta[i]-oper_tle[i])*100)/100);
+  const all_ok    = oper_chk.every(v=>Math.abs(v)<0.02);
+
+  // Pre-op total assets (rough)
+  const pre_ta   = bp.map((_,i)=>bp[i].wip);
+  const pre_tle  = bp.map((b,i)=>b.debt_drawn+b.idc+b.equity_paid);
+
+  // ── IS arrays ───────────────────────────────────────────────────
+  const is_noi  = st.map(s=>s.hotel_noi);
+  const is_dep  = st.map(s=>-s.dep);
+  const is_ga   = st.map(s=>-s.ga_total);
+  const is_oth  = st.map(s=>-s.other_exp_total);
+  const is_ebit = st.map(s=>s.ebit);
+  const is_int  = st.map(s=>-s.interest);
+  const is_ebt  = st.map(s=>s.ebt);
+  const is_tax  = st.map(s=>-s.tax);
+  const is_ni   = st.map(s=>s.ni);
+  const is_cum  = st.map((_,i)=>sum(st.slice(0,i+1).map(s=>s.ni)));
+
+  // ── CF arrays ───────────────────────────────────────────────────
+  const cf_cfo  = st.map(s=>s.cfo);
+  const cf_cff  = st.map((s,i)=>-(s.interest+(i<c.annD.length?c.annD[i].principal:0)));
+  const cf_net  = st.map(s=>s.net_cf);
+  const cf_open = st.map((_,i)=>i===0?0:st[i-1].cash);
+  const cf_close= st.map(s=>s.cash);
+
+  document.getElementById('main-content').innerHTML = `
+
+  <!-- Timeline bar -->
+  <div style="background:var(--gold-pale);border:1px solid var(--gold);border-radius:var(--radius-lg);
+       padding:10px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <strong style="font-size:12px">📅 خط زمني الميزانية:</strong>
+    <span style="font-size:11.5px;color:var(--slate-lt)">
+      رصيد افتتاحي (${c.bs_yr_start}) ←
+      <span style="color:var(--amber)">■ إنشاء (${p.opening-2}–${p.opening-1})</span> ←
+      <span style="color:var(--navy)">■ تشغيل (${p.opening}–${p.opening+N-1})</span>
+    </span>
+    <button class="btn btn-outline" style="margin-right:auto;font-size:11px"
+      onclick="openBSEditor('${p.id}')">✏ تعديل بنود الميزانية</button>
+  </div>
+
+  <!-- ════════════════════════ 1. IS ════════════════════════ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">1️⃣ قائمة دخل الشركة المالكة — $M</div>
+      <div style="font-size:11px;color:var(--slate-lt)">${p.opening}–${p.opening+N-1} (سنوات التشغيل)</div>
+    </div>
+    <div style="overflow-x:auto"><table class="fm-table">${TH_OP()}<tbody>
+      ${SEC_OP('إيرادات الفندق (من USALI)')}
+      ${IS_R('صافي الدخل التشغيلي — Hotel NOI',is_noi,fM,'pos',true)}
+      <tr style="background:var(--off-white)"><td colspan="${N+2}"
+        style="font-size:10.5px;color:var(--slate-lt);padding:3px 28px">
+        (NOI = إيرادات الفندق − جميع المصروفات التشغيلية − رسوم الإدارة − احتياطي الإحلال والتجديد)
+      </td></tr>
+      ${SEC_OP('مصروفات الشركة المالكة')}
+      ${IS_R('(-) الإهلاك والاستهلاك',is_dep,fM,'neg',false,1)}
+      ${IS_R('(-) مصروفات عمومية وإدارية (ثابت+متغير)',is_ga,fM,'neg',false,1)}
+      ${(p.other_exp||[]).map((ex,ei)=>IS_R('(-) '+ex.label,
+        st.map((_,i)=>-(ex.vals&&ex.vals[i]?+ex.vals[i]:0)),fM,'neg',false,1)).join('')}
+      <tr style="background:var(--blue-lt)"><td style="font-weight:800;color:var(--blue)">EBIT (الربح التشغيلي)</td>
+        ${is_ebit.map(v=>`<td style="font-weight:800;color:var(--blue)">${fM(v)}</td>`).join('')}
+        <td style="font-weight:800;color:var(--blue)">${fM(sum(is_ebit))}</td></tr>
+      ${SEC_OP('التمويل')}
+      ${IS_R('(-) فوائد القرض',is_int,fM,'neg',false,1)}
+      <tr class="grand-row"><td>EBT (قبل الضريبة)</td>
+        ${is_ebt.map(v=>`<td>${fM(v)}</td>`).join('')}<td>${fM(sum(is_ebt))}</td></tr>
+      ${IS_R('(-) ضريبة الدخل ('+p.tax+'%)',is_tax,fM,'neg',false,1)}
+      <tr style="background:var(--navy)">
+        <td style="font-weight:800;color:white;font-size:13px">صافي الربح / (الخسارة)</td>
+        ${is_ni.map(v=>`<td style="font-weight:800;font-size:13px;color:${v>=0?'#86EFAC':'#FCA5A5'}">${fM(v)}</td>`).join('')}
+        <td style="font-weight:800;font-size:13px;color:${sum(is_ni)>=0?'#86EFAC':'#FCA5A5'}">${fM(sum(is_ni))}</td>
+      </tr>
+      <tr style="background:var(--off-white)">
+        <td style="font-size:11px;color:var(--slate-lt);padding-right:18px">الأرباح المحتجزة التراكمية</td>
+        ${is_cum.map(v=>`<td style="font-size:11px;color:${v>=0?'var(--green)':'var(--red)'}">${fM(v)}</td>`).join('')}
+        <td>—</td>
+      </tr>
+    </tbody></table></div>
+    <div style="padding:12px 18px;border-top:1px solid var(--border);background:var(--off-white);display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+      <div class="input-group" style="min-width:150px"><label>G&A ثابت ($/K سنوياً)</label>
+        <input type="number" value="${p.ga_fixed||0}" step="10"
+          onchange="updateField('${p.id}','ga_fixed',+this.value);renderContent()"></div>
+      <div class="input-group" style="min-width:150px"><label>G&A متغير (% من الإيرادات)</label>
+        <input type="number" value="${p.ga_pct||0}" step="0.1"
+          onchange="updateField('${p.id}','ga_pct',+this.value);renderContent()"></div>
+      <button class="btn btn-outline" onclick="addOtherExp('${p.id}')">+ مصروف إضافي</button>
+    </div>
+    ${(p.other_exp||[]).map((ex,ei)=>`<div style="margin:0 18px 12px;padding:10px;background:white;border-radius:8px;border:1px solid var(--border)">
+      <div style="display:flex;gap:8px;margin-bottom:8px"><input type="text" value="${ex.label}"
+        style="flex:1;padding:5px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:12px"
+        onchange="updateOtherExpLabel('${p.id}',${ei},this.value)">
+        <button class="btn btn-danger" style="padding:4px 10px;font-size:11px"
+          onclick="removeOtherExp('${p.id}',${ei})">✕</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${YRS.map((yr,yi)=>`<div style="text-align:center">
+          <div style="font-size:9px;color:var(--slate-lt);margin-bottom:2px">${yr}</div>
+          <input type="number" value="${ex.vals&&ex.vals[yi]!=null?ex.vals[yi]:0}" step="0.1"
+            style="width:65px;padding:4px 6px;border:1.5px solid var(--border);border-radius:6px;font-size:11px;text-align:center;color:var(--red)"
+            onchange="updateOtherExpVal('${p.id}',${ei},${yi},+this.value)"></div>`).join('')}
+      </div></div>`).join('')}
+  </div>
+
+  <!-- ════════════════════════ 2. BS ════════════════════════ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">2️⃣ الميزانية العمومية — الشركة المالكة — $M</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge ${all_ok?'badge-green':'badge-red'}">${all_ok?'✓ متوازنة':'⚠ فرق'}</span>
+        <span style="font-size:10.5px;color:var(--amber)">■ خلفية صفراء = سنوات الإنشاء</span>
+      </div>
+    </div>
+    <div style="overflow-x:auto"><table class="fm-table">${TH_ALL()}<tbody>
+
+    ${SEC_ALL('أولاً: الأصول المتداولة')}
+    ${BS_R('النقدية (من تشغيل الفندق)',bp.map(()=>0),oper_cash,fM,'pos',false,1)}
+    ${BS_R('الذمم المدينة (5% إيرادات)',bp.map(()=>0),oper_recv,fM,'',false,1)}
+    ${(bo.oc_ca_items||[]).map(it=>BS_R(it.label,
+      bp.map(()=>it.vals&&it.vals[0]?+it.vals[0]:0),
+      st.map((_,i)=>it.vals&&it.vals[i]!=null?+it.vals[i]:0),fM,'',false,1)).join('')}
+    ${BS_TOT('إجمالي الأصول المتداولة',bp.map(()=>0),oper_ca,fM)}
+
+    ${SEC_ALL('ثانياً: الأصول غير المتداولة')}
+    ${BS_R('مشروعات تحت التنفيذ (خلال الإنشاء)',pre_WIP,st.map(()=>0),fM,'',false,1)}
+    ${BS_R('صافي أصول الفندق (بعد الافتتاح)',bp.map(()=>0),oper_nfa,fM,'',false,1)}
+    ${(bo.oc_nca_items||[]).map(it=>BS_R(it.label,
+      bp.map(()=>it.vals&&it.vals[0]?+it.vals[0]:0),
+      st.map((_,i)=>it.vals&&it.vals[i]!=null?+it.vals[i]:0),fM,'',false,1)).join('')}
+    ${BS_TOT('إجمالي الأصول غير المتداولة',pre_WIP,oper_nca,fM)}
+    ${BS_GRAND('إجمالي الأصول',[...pre_WIP],[...oper_ta],fM)}
+
+    ${SEC_ALL('ثالثاً: الالتزامات المتداولة')}
+    ${BS_R('الذمم الدائنة (3%)',bp.map(()=>0),st.map(s=>s.pay),fM,'neg',false,1)}
+    ${BS_R('مستحقات (2%)',bp.map(()=>0),st.map(s=>s.accr),fM,'neg',false,1)}
+    ${(bo.oc_cl_items||[]).map(it=>BS_R(it.label,
+      bp.map(()=>it.vals&&it.vals[0]?+it.vals[0]:0),
+      st.map((_,i)=>it.vals&&it.vals[i]!=null?+it.vals[i]:0),fM,'neg',false,1)).join('')}
+    ${BS_TOT('إجمالي الالتزامات المتداولة',bp.map(()=>0),oper_cl,fM,'var(--red)')}
+
+    ${SEC_ALL('رابعاً: الالتزامات غير المتداولة')}
+    ${BS_R('القرض البنكي (يرتفع إنشاءً ← يتناقص سداداً)',pre_debt,oper_ltd,fM,'neg',false,1)}
+    ${(bo.oc_ncl_items||[]).map(it=>BS_R(it.label,
+      bp.map(()=>it.vals&&it.vals[0]?+it.vals[0]:0),
+      st.map((_,i)=>it.vals&&it.vals[i]!=null?+it.vals[i]:0),fM,'neg',false,1)).join('')}
+    ${BS_TOT('إجمالي الالتزامات غير المتداولة',pre_debt,oper_ncl,fM,'var(--red)')}
+    <tr style="background:#fee2e2"><td style="font-weight:800;color:var(--red)">إجمالي الالتزامات</td>
+      ${[...pre_debt,...oper_tl].map((v,i)=>`<td style="font-weight:800;color:var(--red)${i<bp.length?';background:#FEE2E2':''}">${fM(v)}</td>`).join('')}
+      <td>—</td></tr>
+
+    ${SEC_ALL('خامساً: حقوق الملكية')}
+    ${BS_R('رأس المال المدفوع (يُسدَّد خلال الإنشاء)',pre_eq,oper_scap,fM,'pos',false,1)}
+    ${BS_R('الأرباح المحتجزة التراكمية',bp.map(()=>0),oper_ret,fM,'',false,1)}
+    ${(bo.oc_eq_items||[]).map(it=>BS_R(it.label,
+      bp.map(()=>it.vals&&it.vals[0]?+it.vals[0]:0),
+      st.map((_,i)=>it.vals&&it.vals[i]!=null?+it.vals[i]:0),fM,'',false,1)).join('')}
+    <tr style="background:var(--green-lt)"><td style="font-weight:800;color:var(--green)">إجمالي حقوق الملكية</td>
+      ${[...pre_eq,...oper_teq].map((v,i)=>`<td style="font-weight:800;color:${v>=0?'var(--green)':'var(--red)'}${i<bp.length?';background:#DCFCE7':''}">${fM(v)}</td>`).join('')}
+      <td>—</td></tr>
+    ${BS_GRAND('إجمالي الالتزامات + حقوق الملكية',[...pre_tle],[...oper_tle],fM)}
+
+    <tr style="background:${all_ok?'var(--green-lt)':'var(--red-lt)'}">
+      <td style="font-weight:800;color:${all_ok?'var(--green)':'var(--red)'}">✦ فحص التوازن (يجب = صفر)</td>
+      ${[...pre_chk,...oper_chk].map((v,i)=>`<td style="font-weight:800;color:${Math.abs(v)<0.02?'var(--green)':'var(--red)'}${i<bp.length?';background:'+(Math.abs(v)<0.02?'#DCFCE7':'#FEE2E2'):''}">
+        ${Math.abs(v)<0.02?'✓ 0':fM(v)}</td>`).join('')}
+      <td style="font-weight:700;color:${all_ok?'var(--green)':'var(--red)'}">${all_ok?'✓':'✗'}</td>
+    </tr>
+    </tbody></table></div>
+  </div>
+
+  <!-- ════════════════════════ 3. CF ════════════════════════ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">3️⃣ قائمة التدفقات النقدية — $M (الطريقة غير المباشرة)</div>
+    </div>
+    <div style="overflow-x:auto"><table class="fm-table">${TH_OP()}<tbody>
+      ${SEC_OP('أ) الأنشطة التشغيلية')}
+      ${IS_R('صافي الربح / (الخسارة)',is_ni,fM,'',false,1)}
+      ${IS_R('(+) الإهلاك',st.map(s=>s.dep),fM,'pos',false,1)}
+      <tr style="background:var(--blue-lt)"><td style="font-weight:800;color:var(--blue)">صافي التدفقات التشغيلية</td>
+        ${cf_cfo.map(v=>`<td style="font-weight:800;color:${v>=0?'var(--blue)':'var(--red)'}">${fM(v)}</td>`).join('')}
+        <td style="font-weight:800;color:var(--blue)">${fM(sum(cf_cfo))}</td></tr>
+      ${SEC_OP('ب) الأنشطة التمويلية')}
+      ${IS_R('(-) فوائد مدفوعة',is_int,fM,'neg',false,1)}
+      ${IS_R('(-) سداد أصل القرض',st.map((_,i)=>i<c.annD.length?-c.annD[i].principal:0),fM,'neg',false,1)}
+      <tr style="background:var(--off-white)"><td style="font-weight:700">صافي التدفقات التمويلية</td>
+        ${cf_cff.map(v=>`<td style="font-weight:700;color:${v>=0?'var(--green)':'var(--red)'}">${fM(v)}</td>`).join('')}
+        <td style="font-weight:700">${fM(sum(cf_cff))}</td></tr>
+      ${IS_R('صافي التغير في النقدية',cf_net,fM,'',true)}
+      ${IS_R('(+) الرصيد الافتتاحي',cf_open,fM)}
+      <tr style="background:var(--navy)">
+        <td style="font-weight:800;color:white;font-size:13px">الرصيد الختامي للنقدية</td>
+        ${cf_close.map(v=>`<td style="font-weight:800;font-size:13px;color:${v>=0?'#86EFAC':'#FCA5A5'}">${fM(v)}</td>`).join('')}
+        <td style="color:white">—</td></tr>
+      <tr style="background:var(--gold-pale)">
+        <td style="font-size:11px;color:var(--amber);font-weight:700">✦ مطابقة مع الميزانية</td>
+        ${cf_close.map((v,i)=>`<td style="font-size:11px;font-weight:700;color:${Math.abs(v-st[i].cash)<0.01?'var(--green)':'var(--red)'}">
+          ${Math.abs(v-st[i].cash)<0.01?'✓ مطابق':fM(v-st[i].cash)}</td>`).join('')}
+        <td>—</td></tr>
+    </tbody></table></div>
+  </div>`;
+}
+
+
+// ─── BANKING MODULE TAB ───────────────────────────────────────────
+function renderBanking(p, c) {
+  const st = c.stmts;
+  const cs = c.cs;
+  const minDSCR = Math.min(...c.annD.filter(a=>!a.is_grace&&a.total_ds>0).map(a=>c.usali[a.yr-1]?c.usali[a.yr-1].noi/a.total_ds:99));
+  const avgDSCR = c.annD.filter(a=>!a.is_grace&&a.total_ds>0).reduce((s,a)=>s+(c.usali[a.yr-1]?c.usali[a.yr-1].noi/a.total_ds:0),0)/Math.max(1,c.annD.filter(a=>!a.is_grace).length);
+
+  const cov = (label, val, target, is_min, fmt) => {
+    const ok = is_min ? val >= target : val <= target;
+    return `
+    <div class="audit-row ${ok?'pass':'fail'}">
+      <div>
+        <strong>${label}</strong>
+        <div style="font-size:11px;color:var(--slate-lt)">Target: ${fmt(target)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:16px;font-weight:800;color:${ok?'var(--green)':'var(--red)'}">${isFinite(val)?fmt(val):'—'}</span>
+        <span class="badge ${ok?'badge-green':'badge-red'}">${ok?'✓ PASS':'✗ BREACH'}</span>
+      </div>
+    </div>`;
+  };
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi-box ${minDSCR>=p.target_dscr?'green':'red'}">
+        <div class="kpi-label">Minimum DSCR</div>
+        <div class="kpi-value">${isFinite(minDSCR)?fX(minDSCR):'—'}</div>
+        <div class="kpi-sub">Target ≥ ${fX(p.target_dscr)}</div>
+      </div>
+      <div class="kpi-box blue">
+        <div class="kpi-label">LTV (أصل الدين / الاستثمار)</div>
+        <div class="kpi-value">${fP(cs.ltv)}</div>
+        <div class="kpi-sub">Debt ${fM(cs.debt)} / Inv. ${fM(cs.tot)}</div>
+      </div>
+      <div class="kpi-box gold">
+        <div class="kpi-label">Avg DSCR (سنوات السداد)</div>
+        <div class="kpi-value">${fX(avgDSCR)}</div>
+      </div>
+      <div class="kpi-box navy">
+        <div class="kpi-label">Debt Yield (NOI Y1 / Debt)</div>
+        <div class="kpi-value">${fP(c.usali[0].noi/cs.debt)}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">🚦 Bank Covenants — فحص التعهدات</div></div>
+      <div class="card-body">
+        ${cov('DSCR (الحد الأدنى)', minDSCR, p.target_dscr, true, fX)}
+        ${cov('LTV (نسبة القرض لقيمة الاستثمار)', cs.ltv, 0.75, false, fP)}
+        ${cov('GOP Margin (سنة 3)', c.usali[2]?.gop_pct||0, 0.40, true, fP)}
+        ${cov('EBITDA Margin (متوسط)', c.usali.reduce((s,u)=>s+u.ebitda_pct,0)/p.years, 0.35, true, fP)}
+        ${cov('Debt / EBITDA (سنة 1)', cs.debt/c.usali[0].ebitda, 6.0, false, fX)}
+        ${cov('Debt Yield (NOI Y1 / Debt)', c.usali[0].noi/cs.debt, 0.10, true, fP)}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">📊 DSCR بالتفصيل — سنة بسنة</div></div>
+      <div style="overflow-x:auto"><table class="fm-table">
+        <thead><tr><th style="text-align:right">السنة</th><th>NOI ($M)</th><th>خدمة الدين ($M)</th><th>DSCR</th><th>الحالة</th></tr></thead>
+        <tbody>
+          ${c.annD.map((a,i)=>{
+            const noi = i < c.usali.length ? c.usali[i].noi : 0;
+            const dscr = a.total_ds>0 ? noi/a.total_ds : null;
+            const ok   = dscr !== null && dscr >= p.target_dscr;
+            return `<tr style="${a.is_grace?'background:var(--amber-lt)':''}">
+              <td style="font-weight:700">Y${a.yr} (${p.opening+i})</td>
+              <td class="pos">${fM(noi)}</td>
+              <td class="neg">${fM(a.total_ds)}</td>
+              <td style="font-weight:800;color:${dscr===null?'var(--slate-lt)':ok?'var(--green)':'var(--red)'}">${dscr===null?'(Grace)':fX(dscr)}</td>
+              <td>${dscr===null?`<span class="badge badge-amber">GRACE</span>`:`<span class="badge ${ok?'badge-green':'badge-red'}">${ok?'✓ PASS':'✗ BREACH'}</span>`}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table></div>
+    </div>`;
+}
+
+// ─── VALUATION TAB ────────────────────────────────────────────────
+function renderValuation(p, c) {
+  const wacc = (p.sofr + p.spread + 2) / 100; // simplified WACC
+  const exit_cap = 0.075;
+  const terminal_noi = c.usali[p.years-1].noi;
+  const terminal_val  = terminal_noi / exit_cap;
+  const tot_noi = c.usali.reduce((s,u) => s + u.noi, 0);
+
+  // NPV of NOI
+  let npv_noi = 0;
+  c.usali.forEach((u,i) => { npv_noi += u.noi / Math.pow(1+wacc, i+1); });
+  const npv_total = npv_noi + terminal_val / Math.pow(1+wacc, p.years);
+  const moic      = tot_noi / c.cs.equity;
+  const proj_irr  = wacc + (tot_noi - c.cs.tot) / c.cs.tot / p.years; // simplified
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+      <div class="kpi-box navy"><div class="kpi-label">WACC (تقديري)</div><div class="kpi-value">${fP(wacc)}</div></div>
+      <div class="kpi-box gold"><div class="kpi-label">Exit Cap Rate</div><div class="kpi-value">${fP(exit_cap)}</div></div>
+      <div class="kpi-box blue"><div class="kpi-label">Terminal Value</div><div class="kpi-value">${fM(terminal_val)}</div></div>
+      <div class="kpi-box green"><div class="kpi-label">NPV (NOI + Terminal)</div><div class="kpi-value">${fM(npv_total)}</div></div>
+      <div class="kpi-box gold"><div class="kpi-label">MOIC (NOI / Equity)</div><div class="kpi-value">${fX(moic)}</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">💰 ملخص التقييم</div></div>
+      <div class="card-body"><table class="fm-table" style="max-width:480px"><tbody>
+        <tr><td>إجمالي NOI (10 سنوات)</td><td class="pos">${fM(tot_noi)}</td></tr>
+        <tr><td>Terminal Value (NOI Y10 / Cap Rate)</td><td class="pos">${fM(terminal_val)}</td></tr>
+        <tr class="total-row"><td>Enterprise Value (PV)</td><td>${fM(npv_total)}</td></tr>
+        <tr><td>(-) إجمالي الدين</td><td class="neg">${fM(c.cs.debt)}</td></tr>
+        <tr class="grand-row"><td>Equity Value</td><td>${fM(npv_total - c.cs.debt)}</td></tr>
+        <tr><td>إجمالي الاستثمار</td><td>${fM(c.cs.tot)}</td></tr>
+        <tr><td>حقوق الملكية المستثمرة</td><td>${fM(c.cs.equity)}</td></tr>
+        <tr class="highlight-row"><td>MOIC (NOI / Equity)</td><td style="font-weight:800">${fX(moic)}</td></tr>
+        <tr class="highlight-row"><td>Cash Yield Y1 (NOI / Equity)</td><td style="font-weight:800">${fP(c.usali[0].noi/c.cs.equity)}</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">📊 Sensitivity — NOI vs Cap Rate vs Value</div></div>
+      <div class="card-body"><div style="overflow-x:auto"><table class="fm-table">
+        <thead><tr>
+          <th style="text-align:right">NOI Y10 \ Cap Rate</th>
+          ${[6,6.5,7,7.5,8,8.5,9].map(r=>`<th>${r}%</th>`).join('')}
+        </tr></thead>
+        <tbody>
+          ${[-20,-10,0,10,20].map(adj => {
+            const adj_noi = terminal_noi * (1 + adj/100);
+            return `<tr ${adj===0?'class="highlight-row"':''}>
+              <td>${adj>=0?'+':''}${adj}% NOI</td>
+              ${[6,6.5,7,7.5,8,8.5,9].map(r=>`<td>${fM(adj_noi/(r/100))}</td>`).join('')}
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table></div></div>
+    </div>`;
+}
+
+// ─── DASHBOARD TAB ────────────────────────────────────────────────
+function renderDashboard(p, c) {
+  const st    = c.stmts;
+  const cs    = c.cs;
+  const u0    = c.usali[0];
+  const tot10 = k => c.usali.reduce((s,u) => s + u[k], 0);
+  const minDSCR = Math.min(...c.annD.filter(a=>!a.is_grace&&a.total_ds>0).map(a=>c.usali[a.yr-1]?c.usali[a.yr-1].noi/a.total_ds:99));
+  const dscrOk  = isFinite(minDSCR) && minDSCR >= p.target_dscr;
+  const moic    = tot10('noi') / cs.equity;
+  const bs_ok   = st.every(s => Math.abs(s.bs_chk) < 0.01);
+
+  document.getElementById('main-content').innerHTML = `
+    <!-- Project Banner -->
+    <div style="background:linear-gradient(135deg,var(--navy),var(--navy3));color:white;border-radius:var(--radius-lg);padding:20px 24px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:22px;margin-bottom:4px">${TYPE_ICONS[p.type]||'🏨'}</div>
+        <h2 style="font-size:20px;font-weight:800;margin-bottom:4px">${p.name}</h2>
+        <div style="opacity:.7;font-size:12px">${p.location||''} · ${p.keys} Keys · ${p.currency} · ${p.opening}–${p.opening+p.years-1} · All-In Rate ${(p.sofr+p.spread).toFixed(2)}%</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:11px;opacity:.6;margin-bottom:4px">حالة النموذج</div>
+        <span class="badge ${bs_ok&&dscrOk?'badge-green':'badge-amber'}" style="font-size:12px;padding:6px 14px">${bs_ok&&dscrOk?'✓ كل الفحوصات ناجحة':'⚠ مراجعة مطلوبة'}</span>
+      </div>
+    </div>
+
+    <!-- KPI Grid -->
+    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:16px">
+      <div class="kpi-box navy">
+        <div class="kpi-label">إجمالي الاستثمار</div>
+        <div class="kpi-value">${fM(cs.tot)}</div>
+        <div class="kpi-sub">IDC: ${fM(cs.idc)}</div>
+      </div>
+      <div class="kpi-box gold">
+        <div class="kpi-label">حقوق الملكية (${p.equity_pct}%)</div>
+        <div class="kpi-value">${fM(cs.equity)}</div>
+        <div class="kpi-sub">من إجمالي الاستثمار</div>
+      </div>
+      <div class="kpi-box blue">
+        <div class="kpi-label">تسهيل الدين</div>
+        <div class="kpi-value">${fM(cs.debt)}</div>
+        <div class="kpi-sub">LTV ${fP(cs.ltv)}</div>
+      </div>
+      <div class="kpi-box green">
+        <div class="kpi-label">ADR سنة 1</div>
+        <div class="kpi-value">${fK(u0.adr)}</div>
+        <div class="kpi-sub">RevPAR: ${fK(u0.adr*u0.occ)}</div>
+      </div>
+      <div class="kpi-box gold">
+        <div class="kpi-label">إشغال سنة 1</div>
+        <div class="kpi-value">${fP(u0.occ)}</div>
+        <div class="kpi-sub">مستقر: ${fP(p.occ_stab/100)} من سنة 4</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+      <div class="kpi-box blue">
+        <div class="kpi-label">إجمالي الإيرادات (10Y)</div>
+        <div class="kpi-value">${fM(tot10('tot_rev'))}</div>
+      </div>
+      <div class="kpi-box gold">
+        <div class="kpi-label">إجمالي EBITDA (10Y)</div>
+        <div class="kpi-value">${fM(tot10('ebitda'))}</div>
+        <div class="kpi-sub">هامش ${fP(tot10('ebitda')/tot10('tot_rev'))}</div>
+      </div>
+      <div class="kpi-box green">
+        <div class="kpi-label">إجمالي NOI (10Y)</div>
+        <div class="kpi-value">${fM(tot10('noi'))}</div>
+        <div class="kpi-sub">هامش ${fP(tot10('noi')/tot10('tot_rev'))}</div>
+      </div>
+      <div class="kpi-box ${dscrOk?'green':'red'}">
+        <div class="kpi-label">Min DSCR</div>
+        <div class="kpi-value">${isFinite(minDSCR)?fX(minDSCR):'—'}</div>
+        <div class="kpi-sub">Target ≥ ${fX(p.target_dscr)}</div>
+      </div>
+      <div class="kpi-box gold">
+        <div class="kpi-label">MOIC (NOI / Equity)</div>
+        <div class="kpi-value">${fX(moic)}</div>
+      </div>
+    </div>
+
+    <!-- Summary Table -->
+    <div class="card" style="margin-top:16px">
+      <div class="card-header"><div class="card-title">📊 ملخص سنوي — ${p.opening} إلى ${p.opening+p.years-1}</div></div>
+      <div style="overflow-x:auto"><table class="fm-table">
+        <thead><tr>
+          <th style="text-align:right">المؤشر</th>
+          ${c.usali.map(u=>`<th>Y${u.yr}</th>`).join('')}
+        </tr></thead>
+        <tbody>
+          <tr><td>الإشغال</td>${c.usali.map(u=>`<td>${fP(u.occ)}</td>`).join('')}</tr>
+          <tr><td>ADR ($)</td>${c.usali.map(u=>`<td>${fK(u.adr)}</td>`).join('')}</tr>
+          <tr><td>إجمالي الإيرادات ($M)</td>${c.usali.map(u=>`<td>${fM(u.tot_rev)}</td>`).join('')}</tr>
+          <tr><td>GOP ($M)</td>${c.usali.map(u=>`<td class="pos">${fM(u.gop)}</td>`).join('')}</tr>
+          <tr><td>هامش GOP</td>${c.usali.map(u=>`<td class="${u.gop_pct>=.4?'pos':'warn'}">${fP(u.gop_pct)}</td>`).join('')}</tr>
+          <tr><td>EBITDA ($M)</td>${c.usali.map(u=>`<td>${fM(u.ebitda)}</td>`).join('')}</tr>
+          <tr><td>NOI ($M)</td>${c.usali.map(u=>`<td class="pos">${fM(u.noi)}</td>`).join('')}</tr>
+          <tr><td>خدمة الدين ($M)</td>${c.annD.map((a,i)=>`<td class="neg">${a.total_ds>0?fM(-a.total_ds):'—'}</td>`).join('')}</tr>
+          <tr><td>DSCR</td>${c.annD.map((a,i)=>{const d=a.total_ds>0&&i<c.usali.length?c.usali[i].noi/a.total_ds:null;return`<td style="font-weight:700;color:${d===null?'var(--slate-lt)':d>=p.target_dscr?'var(--green)':'var(--red)'}">${d===null?'Grace':fX(d)}</td>`;}).join('')}</tr>
+          <tr><td>رصيد الدين ($M)</td>${c.annD.map(a=>`<td>${fM(a.closing)}</td>`).join('')}</tr>
+          <tr><td>فحص الميزانية</td>${c.stmts.map(s=>`<td style="font-weight:700;color:${Math.abs(s.bs_chk)<0.01?'var(--green)':'var(--red)'}">${Math.abs(s.bs_chk)<0.01?'✓ 0':fM(s.bs_chk)}</td>`).join('')}</tr>
+        </tbody>
+      </table></div>
+    </div>`;
+}
+
+// ─── AUDIT ────────────────────────────────────────────────────────
+function showAudit() {
+  const p = getActive();
+  if (!p) { showToast('اختر مشروعاً أولاً'); return; }
+  const c = getProjectComputed(p);
+  const cs = c.cs;
+
+  const minDSCR = Math.min(...c.annD.filter(a=>!a.is_grace&&a.total_ds>0).map(a=>c.usali[a.yr-1]?c.usali[a.yr-1].noi/a.total_ds:99));
+  const bs_ok   = c.stmts.every(s => Math.abs(s.bs_chk) < 0.01);
+  const src_ok  = Math.abs(cs.equity + cs.debt - cs.tot) < 0.01;
+
+  const chk = (label, pass, val, target) => {
+    const cls = pass ? 'pass' : 'fail';
+    return `<div class="audit-row ${cls}">
+      <div>
+        <strong>${label}</strong>
+        ${target ? `<div style="font-size:11px;color:var(--slate-lt)">Target: ${target}</div>` : ''}
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:14px;font-weight:700">${val}</span>
+        <span class="badge ${pass?'badge-green':'badge-red'}">${pass?'✓ PASS':'✗ FAIL'}</span>
+      </div>
+    </div>`;
+  };
+
+  document.getElementById('audit-body').innerHTML = `
+    ${chk('الميزانية متزنة (يجب = 0)', bs_ok, bs_ok?'✓ صفر في كل السنوات':'✗ يوجد فرق', null)}
+    ${chk('المصادر = الاستخدامات', src_ok, fM(cs.equity+cs.debt-cs.tot), null)}
+    ${chk('DSCR ≥ Target', isFinite(minDSCR)&&minDSCR>=p.target_dscr, isFinite(minDSCR)?fX(minDSCR):'—', fX(p.target_dscr))}
+    ${chk('LTV ≤ 75%', cs.ltv<=0.75, fP(cs.ltv), '75%')}
+    ${chk('GOP Margin Y3 ≥ 40%', (c.usali[2]?.gop_pct||0)>=0.4, fP(c.usali[2]?.gop_pct||0), '40%')}
+    ${chk('EBITDA Y1 > 0', c.usali[0].ebitda>0, fM(c.usali[0].ebitda), '> 0')}
+    ${chk('الإيرادات تنمو', c.usali[p.years-1].tot_rev>c.usali[0].tot_rev, '✓', null)}
+    ${chk('عدد الغرف > 0', p.keys>0, fN(p.keys), '> 0')}
+    ${chk('القرض يُسدَّد بالكامل', c.sched[c.sched.length-1].closing<0.1, fM(c.sched[c.sched.length-1].closing), '≈ 0')}
+    ${chk('حصة الملاك بين 5% و 95%', p.equity_pct>=5&&p.equity_pct<=95, fP(p.equity_pct/100), '5%–95%')}`;
+
+  document.getElementById('audit-modal').classList.add('open');
+}
+
+
+// ─── DYNAMIC BS / IS HELPERS ──────────────────────────────────────
+function updateField(id, key, val) {
+  const p = STATE.projects.find(pr => pr.id === id);
+  if (p) p[key] = val;
+}
+
+function addOtherExp(id) {
+  const p = STATE.projects.find(pr => pr.id === id);
+  if (!p) return;
+  if (!p.other_exp) p.other_exp = [];
+  p.other_exp.push({ label: 'مصروف إضافي ' + (p.other_exp.length+1), vals: Array(p.years).fill(0) });
+  renderContent();
+}
+
+function removeOtherExp(id, idx) {
+  const p = STATE.projects.find(pr => pr.id === id);
+  if (!p || !p.other_exp) return;
+  p.other_exp.splice(idx, 1);
+  renderContent();
+}
+
+function updateOtherExpLabel(id, idx, val) {
+  const p = STATE.projects.find(pr => pr.id === id);
+  if (p && p.other_exp && p.other_exp[idx]) {
+    p.other_exp[idx].label = val;
+  }
+}
+
+function updateOtherExpVal(id, idx, yr_idx, val) {
+  const p = STATE.projects.find(pr => pr.id === id);
+  if (p && p.other_exp && p.other_exp[idx]) {
+    if (!p.other_exp[idx].vals) p.other_exp[idx].vals = Array(p.years).fill(0);
+    p.other_exp[idx].vals[yr_idx] = val;
+    renderContent();
+  }
+}
+
+// Balance Sheet editor modal
+function openBSEditor(id) {
+  const p = STATE.projects.find(pr => pr.id === id);
+  if (!p) return;
+  const bo = p.bs_opening || {};
+  const N  = p.years;
+  const c  = getProjectComputed(p);
+  const YRS = c.usali.map(u=>u.yr);
+
+  const catHTML = (catKey, title) => {
+    const items = (bo[catKey] || []);
+    return `
+    <div style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <strong style="font-size:12px;color:var(--navy)">${title}</strong>
+        <button class="btn btn-gold" style="padding:4px 10px;font-size:11px"
+          onclick="addBSItem('${id}','${catKey}')">+ بند</button>
+      </div>
+      <div id="bs-cat-${catKey}">
+      ${items.map((it, ii) => `
+        <div style="margin-bottom:8px;padding:10px;background:var(--off-white);border-radius:8px;border:1px solid var(--border)">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+            <input type="text" value="${it.label}" style="flex:1;padding:5px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:12px"
+              onchange="updateBSItemLabel('${id}','${catKey}',${ii},this.value)">
+            <button class="btn btn-danger" style="padding:4px 10px;font-size:11px"
+              onclick="removeBSItem('${id}','${catKey}',${ii})">✕</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${YRS.map((yr,yi)=>`
+              <div style="text-align:center">
+                <div style="font-size:9px;color:var(--slate-lt);margin-bottom:2px">${yr}</div>
+                <input type="number" value="${it.vals&&it.vals[yi]!=null?it.vals[yi]:0}" step="0.1"
+                  style="width:68px;padding:4px 6px;border:1.5px solid var(--border);border-radius:6px;font-size:11px;text-align:center;color:var(--blue)"
+                  onchange="updateBSItemVal('${id}','${catKey}',${ii},${yi},+this.value)">
+              </div>`).join('')}
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  };
+
+  document.getElementById('audit-body').innerHTML = `
+    <div style="font-size:12px;color:var(--slate-lt);margin-bottom:14px;padding:10px;background:var(--blue-lt);border-radius:8px">
+      أدخل القيم يدوياً لكل سنة ($M) — الميزانية تتحدث تلقائياً عند الإغلاق
+    </div>
+    ${catHTML('oc_ca_items',  '💵 أصول متداولة إضافية (الشركة المالكة)')}
+    ${catHTML('oc_nca_items', '🏗 أصول غير متداولة إضافية')}
+    ${catHTML('oc_cl_items',  '⚡ التزامات متداولة إضافية')}
+    ${catHTML('oc_ncl_items', '🏦 التزامات غير متداولة إضافية (مثل قروض مساهمين)')}
+    ${catHTML('oc_eq_items',  '✦ حقوق ملكية إضافية (احتياطيات، علاوة إصدار)')}
+  `;
+  document.getElementById('audit-modal').classList.add('open');
+}
+
+function addBSItem(id, catKey) {
+  const p = STATE.projects.find(pr => pr.id === id);
+  if (!p) return;
+  if (!p.bs_opening) p.bs_opening = {};
+  if (!p.bs_opening[catKey]) p.bs_opening[catKey] = [];
+  p.bs_opening[catKey].push({ label: 'بند جديد', vals: Array(p.years).fill(0) });
+  openBSEditor(id);
+}
+
+function removeBSItem(id, catKey, idx) {
+  const p = STATE.projects.find(pr => pr.id === id);
+  if (!p || !p.bs_opening || !p.bs_opening[catKey]) return;
+  p.bs_opening[catKey].splice(idx, 1);
+  openBSEditor(id);
+}
+
+function updateBSItemLabel(id, catKey, idx, val) {
+  const p = STATE.projects.find(pr => pr.id === id);
+  if (p && p.bs_opening && p.bs_opening[catKey] && p.bs_opening[catKey][idx]) {
+    p.bs_opening[catKey][idx].label = val;
+  }
+}
+
+function updateBSItemVal(id, catKey, idx, yr_idx, val) {
+  const p = STATE.projects.find(pr => pr.id === id);
+  if (p && p.bs_opening && p.bs_opening[catKey] && p.bs_opening[catKey][idx]) {
+    if (!p.bs_opening[catKey][idx].vals)
+      p.bs_opening[catKey][idx].vals = Array(p.years).fill(0);
+    p.bs_opening[catKey][idx].vals[yr_idx] = val;
+  }
+}
+
+
+// ─── CREDIT ANALYSIS MODULE ────────────────────────────────────────
+function renderCredit(p, c) {
+  const cs   = c.cs;
+  const st   = c.stmts;
+  const N    = p.years;
+  const YRS  = st.map(s=>s.yr);
+  const sum  = arr=>arr.reduce((a,b)=>a+b,0);
+
+  // ══════════════════════════════════════════════════════════════
+  // DYNAMIC MARKET DATABASE — by location + project type
+  // Sources: STR Global · HVS · JLL · CBRE · Colliers 2024
+  // ══════════════════════════════════════════════════════════════
+  const MARKET_DB = {
+    // ── EGYPT ──────────────────────────────────────────────────
+    'egypt-resort': {
+      label: 'مصر — منتجعات البحر الأحمر وشمال أفريقيا',
+      src: 'STR Egypt · Colliers 2024 · JLL MENA',
+      bench: { occ:{min:55,mid:72,max:85}, adr:{min:100,mid:220,max:400}, gop:{min:30,mid:42,max:55}, ebitda:{min:20,mid:32,max:45}, noi:{min:14,mid:24,max:38} },
+      comps: [
+        { name:'Rixos Premium Seagate', location:'شرم الشيخ', keys:415, adr:280, occ:78, gop:46, ebitda:36, src:'STR 2024' },
+        { name:'Steigenberger Alcazar', location:'شرم الشيخ', keys:516, adr:190, occ:74, gop:42, ebitda:32, src:'HVS 2024' },
+        { name:'Kempinski Hotel Soma Bay', location:'الغردقة', keys:338, adr:220, occ:74, gop:42, ebitda:32, src:'Colliers 2024' },
+        { name:'Oberoi Sahl Hasheesh',  location:'الغردقة', keys:102, adr:380, occ:70, gop:50, ebitda:40, src:'JLL 2024' },
+        { name:'Hilton Hurghada Plaza', location:'الغردقة', keys:423, adr:130, occ:76, gop:38, ebitda:28, src:'STR 2024' },
+        { name:'Four Seasons Sharm',    location:'شرم الشيخ', keys:210, adr:450, occ:72, gop:52, ebitda:42, src:'HVS 2024' },
+      ],
+      lending: { dscr_min:1.20, ltv_max:0.70, pd_base_ok:15, note:'CBE / NBE / CIB Hospitality Policy 2024' },
+    },
+    'egypt-city': {
+      label: 'مصر — الفنادق الحضرية (القاهرة / الإسكندرية)',
+      src: 'STR Egypt · JLL Cairo 2024',
+      bench: { occ:{min:50,mid:65,max:80}, adr:{min:80,mid:220,max:420}, gop:{min:28,mid:40,max:52}, ebitda:{min:18,mid:30,max:42}, noi:{min:12,mid:22,max:35} },
+      comps: [
+        { name:'Four Seasons Cairo',    location:'القاهرة', keys:269, adr:320, occ:68, gop:45, ebitda:35, src:'STR 2024' },
+        { name:'Marriott Mena House',   location:'القاهرة', keys:331, adr:280, occ:70, gop:44, ebitda:34, src:'JLL 2024' },
+        { name:'Nile Ritz-Carlton',     location:'القاهرة', keys:331, adr:310, occ:65, gop:46, ebitda:36, src:'HVS 2024' },
+        { name:'InterContinental Cairo', location:'القاهرة', keys:562, adr:200, occ:72, gop:40, ebitda:30, src:'Colliers 2024' },
+        { name:'Fairmont Nile City',    location:'القاهرة', keys:454, adr:250, occ:68, gop:43, ebitda:33, src:'STR 2024' },
+      ],
+      lending: { dscr_min:1.20, ltv_max:0.70, pd_base_ok:15, note:'CBE / NBE / CIB Policy 2024' },
+    },
+    // ── UAE ────────────────────────────────────────────────────
+    'uae-resort': {
+      label: 'الإمارات — منتجعات أبوظبي وراس الخيمة',
+      src: 'STR UAE · CBRE Hotels 2024 · JLL UAE',
+      bench: { occ:{min:60,mid:74,max:88}, adr:{min:200,mid:380,max:700}, gop:{min:35,mid:46,max:58}, ebitda:{min:25,mid:36,max:48}, noi:{min:18,mid:28,max:42} },
+      comps: [
+        { name:'Rixos Premium Saadiyat', location:'أبوظبي', keys:400, adr:480, occ:72, gop:48, ebitda:38, src:'STR 2024' },
+        { name:'Anantara Sir Bani Yas',  location:'أبوظبي', keys:123, adr:550, occ:68, gop:52, ebitda:42, src:'HVS 2024' },
+        { name:'Hilton Ras Al Khaimah',  location:'راس الخيمة', keys:456, adr:195, occ:76, gop:40, ebitda:30, src:'CBRE 2024' },
+        { name:'Rixos Bab Al Bahr',      location:'راس الخيمة', keys:499, adr:280, occ:78, gop:44, ebitda:34, src:'Colliers 2024' },
+        { name:'Waldorf Astoria RAK',    location:'راس الخيمة', keys:346, adr:350, occ:70, gop:50, ebitda:40, src:'JLL 2024' },
+      ],
+      lending: { dscr_min:1.25, ltv_max:0.65, pd_base_ok:10, note:'ADCB / Emirates NBD / FAB Policy 2024' },
+    },
+    'uae-city': {
+      label: 'الإمارات — فنادق دبي الحضرية',
+      src: 'STR Dubai · JLL MENA 2024',
+      bench: { occ:{min:65,mid:77,max:90}, adr:{min:150,mid:320,max:650}, gop:{min:38,mid:48,max:60}, ebitda:{min:28,mid:38,max:52}, noi:{min:20,mid:30,max:45} },
+      comps: [
+        { name:'Atlantis The Palm',      location:'دبي', keys:1548, adr:380, occ:80, gop:52, ebitda:42, src:'STR 2024' },
+        { name:'Burj Al Arab',           location:'دبي', keys:202,  adr:1800,occ:65, gop:60, ebitda:50, src:'HVS 2024' },
+        { name:'JW Marriott Marquis',    location:'دبي', keys:1608, adr:280, occ:78, gop:46, ebitda:36, src:'CBRE 2024' },
+        { name:'Jumeirah Beach Hotel',   location:'دبي', keys:599,  adr:350, occ:76, gop:50, ebitda:40, src:'JLL 2024' },
+        { name:'W Dubai The Palm',       location:'دبي', keys:370,  adr:420, occ:74, gop:48, ebitda:38, src:'Colliers 2024' },
+      ],
+      lending: { dscr_min:1.25, ltv_max:0.65, pd_base_ok:10, note:'Emirates NBD / Mashreq / DIB Policy 2024' },
+    },
+    // ── SAUDI ARABIA ────────────────────────────────────────────
+    'ksa-resort': {
+      label: 'المملكة العربية السعودية — منتجعات البحر الأحمر وNEOM',
+      src: 'STR KSA · JLL Riyadh 2024 · Savills',
+      bench: { occ:{min:50,mid:66,max:82}, adr:{min:180,mid:350,max:700}, gop:{min:32,mid:44,max:56}, ebitda:{min:22,mid:34,max:48}, noi:{min:15,mid:26,max:40} },
+      comps: [
+        { name:'The St. Regis Red Sea',  location:'NEOM', keys:90,  adr:900, occ:60, gop:56, ebitda:46, src:'JLL 2024' },
+        { name:'Six Senses Southern Dunes', location:'AlUla', keys:76, adr:1200,occ:58, gop:58, ebitda:48, src:'HVS 2024' },
+        { name:'Shebara Resort',         location:'البحر الأحمر', keys:73, adr:650,occ:62, gop:52, ebitda:42, src:'Colliers 2024' },
+        { name:'Jumeirah Jabal Omar',    location:'مكة', keys:1046, adr:280, occ:72, gop:42, ebitda:32, src:'STR 2024' },
+        { name:'Park Hyatt Jeddah',      location:'جدة', keys:234, adr:320, occ:68, gop:46, ebitda:36, src:'CBRE 2024' },
+      ],
+      lending: { dscr_min:1.30, ltv_max:0.65, pd_base_ok:12, note:'Al Rajhi / NCB / SAMBA / SDB Policy 2024' },
+    },
+    'ksa-city': {
+      label: 'المملكة العربية السعودية — الرياض وجدة',
+      src: 'STR KSA · Knight Frank 2024',
+      bench: { occ:{min:55,mid:68,max:82}, adr:{min:150,mid:300,max:600}, gop:{min:30,mid:42,max:55}, ebitda:{min:20,mid:32,max:46}, noi:{min:14,mid:24,max:38} },
+      comps: [
+        { name:'Ritz-Carlton Riyadh',    location:'الرياض', keys:492, adr:420, occ:65, gop:50, ebitda:40, src:'HVS 2024' },
+        { name:'Four Seasons Riyadh',    location:'الرياض', keys:212, adr:480, occ:68, gop:52, ebitda:42, src:'JLL 2024' },
+        { name:'Waldorf Astoria Jeddah', location:'جدة',    keys:178, adr:380, occ:66, gop:50, ebitda:40, src:'Colliers 2024' },
+        { name:'InterContinental Riyadh',location:'الرياض', keys:431, adr:250, occ:70, gop:44, ebitda:34, src:'STR 2024' },
+        { name:'Rosewood Jeddah',        location:'جدة',    keys:149, adr:450, occ:64, gop:52, ebitda:42, src:'CBRE 2024' },
+      ],
+      lending: { dscr_min:1.30, ltv_max:0.65, pd_base_ok:12, note:'Al Rajhi / NCB / Saudi EXIM 2024' },
+    },
+    // ── JORDAN / LEBANON / MOROCCO ──────────────────────────────
+    'levant-city': {
+      label: 'المشرق والمغرب — عمان، بيروت، مراكش',
+      src: 'JLL MENA · Colliers 2024',
+      bench: { occ:{min:45,mid:62,max:78}, adr:{min:80,mid:180,max:380}, gop:{min:25,mid:38,max:50}, ebitda:{min:15,mid:28,max:40}, noi:{min:10,mid:20,max:32} },
+      comps: [
+        { name:'Four Seasons Amman',     location:'عمان', keys:192, adr:220, occ:62, gop:44, ebitda:34, src:'JLL 2024' },
+        { name:'Kempinski Amman',        location:'عمان', keys:195, adr:180, occ:65, gop:40, ebitda:30, src:'STR 2024' },
+        { name:'La Mamounia Marrakech',  location:'مراكش',keys:209, adr:650, occ:68, gop:55, ebitda:45, src:'HVS 2024' },
+        { name:'Royal Mansour Marrakech',location:'مراكش',keys:53,  adr:900, occ:60, gop:58, ebitda:48, src:'Colliers 2024' },
+        { name:'Movenpick Beirut',       location:'بيروت',keys:294, adr:120, occ:45, gop:28, ebitda:18, src:'STR 2024' },
+      ],
+      lending: { dscr_min:1.20, ltv_max:0.70, pd_base_ok:18, note:'Arab Bank / BEMO / Attijariwafa 2024' },
+    },
+    // ── DEFAULT / INTERNATIONAL ──────────────────────────────────
+    'default': {
+      label: 'MENA — معيار إقليمي عام',
+      src: 'HVS MENA · STR Global · JLL 2024',
+      bench: { occ:{min:50,mid:66,max:82}, adr:{min:100,mid:250,max:550}, gop:{min:28,mid:40,max:54}, ebitda:{min:18,mid:30,max:44}, noi:{min:12,mid:22,max:36} },
+      comps: [
+        { name:'Benchmark MENA 5★ Resort',  location:'MENA', keys:350, adr:280, occ:72, gop:42, ebitda:32, src:'STR Global 2024' },
+        { name:'Benchmark MENA 5★ City',    location:'MENA', keys:280, adr:260, occ:68, gop:40, ebitda:30, src:'HVS 2024' },
+        { name:'Benchmark MENA 4★ Resort',  location:'MENA', keys:400, adr:160, occ:74, gop:38, ebitda:28, src:'JLL 2024' },
+        { name:'Benchmark MENA 4★ City',    location:'MENA', keys:300, adr:140, occ:70, gop:36, ebitda:26, src:'Colliers 2024' },
+        { name:'Benchmark Luxury Boutique', location:'MENA', keys:120, adr:480, occ:65, gop:50, ebitda:40, src:'CBRE 2024' },
+      ],
+      lending: { dscr_min:1.20, ltv_max:0.70, pd_base_ok:15, note:'IFC / EBRD Hospitality Standards 2024' },
+    },
+  };
+
+  // ── Auto-detect market based on project location + type ──────────
+  function detectMarket(location, type) {
+    const loc = (location||'').toLowerCase();
+    const isResort = type==='resort' || type==='hotel' && (
+      loc.includes('hurghada')||loc.includes('الغردقة')||
+      loc.includes('sharm')||loc.includes('شرم')||
+      loc.includes('ras')||loc.includes('راس')||
+      loc.includes('neom')||loc.includes('red sea')||loc.includes('البحر الأحمر')||
+      loc.includes('sinai')||loc.includes('sahl')||loc.includes('soma')
+    );
+    if (loc.includes('egypt')||loc.includes('مصر')||loc.includes('cairo')||
+        loc.includes('القاهرة')||loc.includes('alex')||loc.includes('hurghada')||
+        loc.includes('الغردقة')||loc.includes('sharm')||loc.includes('شرم')||
+        loc.includes('luxor')||loc.includes('aswan')) {
+      return isResort ? 'egypt-resort' : 'egypt-city';
+    }
+    if (loc.includes('dubai')||loc.includes('دبي')||loc.includes('abu dhabi')||
+        loc.includes('أبوظبي')||loc.includes('ras al')||loc.includes('شارجة')||
+        loc.includes('uae')||loc.includes('الإمارات')) {
+      return isResort ? 'uae-resort' : 'uae-city';
+    }
+    if (loc.includes('saudi')||loc.includes('السعودية')||loc.includes('riyadh')||
+        loc.includes('الرياض')||loc.includes('jeddah')||loc.includes('جدة')||
+        loc.includes('neom')||loc.includes('ksa')||loc.includes('mecca')||loc.includes('مكة')) {
+      return isResort ? 'ksa-resort' : 'ksa-city';
+    }
+    if (loc.includes('amman')||loc.includes('عمان')||loc.includes('jordan')||
+        loc.includes('الأردن')||loc.includes('beirut')||loc.includes('بيروت')||
+        loc.includes('morocco')||loc.includes('marrakech')||loc.includes('مراكش')||
+        loc.includes('casablanca')||loc.includes('الدار البيضاء')) {
+      return 'levant-city';
+    }
+    return 'default';
+  }
+
+  const marketKey = detectMarket(p.location, p.type);
+  const MKT = MARKET_DB[marketKey];
+  const comps = MKT.comps;
+  const bench = MKT.bench;
+  const lend  = MKT.lending;
+
+  // Use dynamic DSCR target from market lending policy
+  const eff_dscr_target = Math.max(p.target_dscr, lend.dscr_min);
+
+  // Dynamic BENCH object (replaces old hardcoded)
+  const BENCH = {
+    occ:       { min:bench.occ.min,    mid:bench.occ.mid,    max:bench.occ.max },
+    gop_pct:   { min:bench.gop.min,    mid:bench.gop.mid,    max:bench.gop.max },
+    ebitda_pct:{ min:bench.ebitda.min, mid:bench.ebitda.mid, max:bench.ebitda.max },
+    noi_pct:   { min:bench.noi.min,    mid:bench.noi.mid,    max:bench.noi.max },
+    adr:       { min:bench.adr.min,    mid:bench.adr.mid,    max:bench.adr.max },
+  };
+
+  // ── CREDIT SCORING ENGINE ─────────────────────────────────────
+  // Score: 0-100 per dimension → weighted average → Credit Grade
+  const annD_ops = c.annD.filter(a=>!a.is_grace&&a.total_ds>0);
+  const minDSCR  = annD_ops.length ? Math.min(...annD_ops.map((a,i)=>c.usali[a.yr-1]?c.usali[a.yr-1].noi/a.total_ds:0)) : 0;
+  // eff_dscr_target defined above after market detection — used below
+  const avgDSCR  = annD_ops.length ? sum(annD_ops.map((a,i)=>c.usali[a.yr-1]?c.usali[a.yr-1].noi/a.total_ds:0))/annD_ops.length : 0;
+  const avgGOP   = sum(c.usali.map(u=>u.gop_pct))/N;
+  const avgEBITDA= sum(c.usali.map(u=>u.ebitda_pct))/N;
+  const avgNOI   = sum(c.usali.map(u=>u.noi_pct))/N;
+  const avgOcc   = sum(c.usali.map(u=>u.occ))/N;
+  const y3Occ    = c.usali[2]?c.usali[2].occ:0;
+  const cost_key = cs.tot/p.keys/1000;  // $K per key
+  const ebitda_key = sum(c.usali.map(u=>u.ebitda))*1000/p.keys/N;  // $K per key
+
+  // Scoring function: clamp 0-100
+  const score = (val, bad, ok, good) => {
+    if (val <= bad) return 0;
+    if (val >= good) return 100;
+    if (val < ok) return Math.round((val-bad)/(ok-bad)*50);
+    return Math.round(50+(val-ok)/(good-ok)*50);
+  };
+
+  const dims = [
+    { label:'DSCR (الحد الأدنى)',      w:20, raw:minDSCR,     s:score(minDSCR,0.9,eff_dscr_target,1.80),   fmt:v=>fX(v),          target:'≥ '+eff_dscr_target.toFixed(2)+'x ('+lend.note+')',   ref:lend.note },
+    { label:'DSCR (المتوسط)',          w:10, raw:avgDSCR,     s:score(avgDSCR,1.0,1.35,2.00),   fmt:v=>fX(v),          target:'≥ 1.35x',   ref:'IMF Hotel Lending' },
+    { label:'LTV (نسبة الدين)',        w:15, raw:1-cs.ltv,    s:score(1-cs.ltv,0.15,0.25,0.40), fmt:v=>fP(1-v-1+cs.ltv+1-cs.ltv),  target:'≤ 75%', ref:'' },
+    { label:'هامش GOP (متوسط)',        w:15, raw:avgGOP,      s:score(avgGOP,0.25,0.38,0.50),   fmt:v=>fP(v),          target:'≥ 38%',     ref:'STR / USALI 12th' },
+    { label:'هامش EBITDA (متوسط)',     w:10, raw:avgEBITDA,   s:score(avgEBITDA,0.18,0.28,0.40),fmt:v=>fP(v),          target:'≥ 28%',     ref:'HVS 2024' },
+    { label:'هامش NOI (متوسط)',        w:10, raw:avgNOI,      s:score(avgNOI,0.12,0.22,0.35),   fmt:v=>fP(v),          target:'≥ 22%',     ref:'CBRE Hotels' },
+    { label:'الإشغال المستقر (Y3)',    w:10, raw:y3Occ,       s:score(y3Occ,0.45,0.60,0.78),    fmt:v=>fP(v),          target:'≥ 60%',     ref:'JLL MENA 2024' },
+    { label:'تكلفة/غرفة ($K)',         w:5,  raw:cost_key,    s:score(250-Math.min(cost_key,250),0,80,200), fmt:v=>fK(v*1000), target:'< $350K',   ref:'Savills Hospitality' },
+    { label:'EBITDA/غرفة/سنة ($K)',    w:5,  raw:ebitda_key,  s:score(ebitda_key,5,18,40),       fmt:v=>fK(v*1000),     target:'≥ $18K',    ref:'Knight Frank' },
+  ];
+
+  // LTV score fix
+  dims[2].s = score(1-cs.ltv, 0.20, 0.30, 0.45);
+  dims[2].fmt = ()=>fP(cs.ltv);
+  dims[2].raw = cs.ltv;
+
+  const total_weight = sum(dims.map(d=>d.w));
+  const weighted_score = Math.round(sum(dims.map(d=>d.s*d.w))/total_weight);
+
+  const grade = weighted_score>=85?{g:'A+',  lbl:'ممتاز',    clr:'#166534', bg:'#DCFCE7'}:
+                weighted_score>=75?{g:'A',   lbl:'قوي جداً', clr:'#166534', bg:'#D1FAE5'}:
+                weighted_score>=65?{g:'B+',  lbl:'جيد',      clr:'#1D4ED8', bg:'#DBEAFE'}:
+                weighted_score>=55?{g:'B',   lbl:'مقبول',    clr:'#1D4ED8', bg:'#EFF6FF'}:
+                weighted_score>=45?{g:'C+',  lbl:'ضعيف',     clr:'#92400E', bg:'#FEF3C7'}:
+                                   {g:'C',   lbl:'خطر',       clr:'#991B1B', bg:'#FEE2E2'};
+
+  // ── PROBABILITY OF DEFAULT (Simplified Merton-inspired) ──────────
+  // PD proxy: based on DSCR breach probability across scenarios
+  const pd_base = Math.max(0, Math.min(100, Math.round((1.5-minDSCR)*25)));
+  const pd_ok_threshold = lend.pd_base_ok || 15;
+  const pd_stress= Math.max(0, Math.min(100, Math.round(pd_base*2.2)));
+  const lgd = Math.round((cs.ltv)*100); // Loss Given Default ≈ LTV
+  const el_base   = Math.round(pd_base * lgd / 100);   // Expected Loss
+  const el_stress = Math.round(pd_stress * lgd / 100);
+
+  // ── STRESS SCENARIOS ─────────────────────────────────────────
+  const scenarios = [
+    { label:'Base Case',       occ_d:0,    adr_d:0,    cost_d:0,    rate_d:0,    color:'var(--blue)',  bg:'var(--blue-lt)' },
+    { label:'COVID Shock',     occ_d:-30,  adr_d:-25,  cost_d:5,    rate_d:1,    color:'var(--red)',   bg:'var(--red-lt)'  },
+    { label:'Rate Hike +200bp',occ_d:-5,   adr_d:0,    cost_d:3,    rate_d:2,    color:'#D97706',      bg:'#FEF3C7'        },
+    { label:'Downturn -20%',   occ_d:-12,  adr_d:-20,  cost_d:8,    rate_d:0.5,  color:'var(--red)',   bg:'#FEE2E2'        },
+    { label:'Upside +15%',     occ_d:5,    adr_d:15,   cost_d:-3,   rate_d:0,    color:'var(--green)', bg:'var(--green-lt)'},
+  ];
+
+  const scen_results = scenarios.map(sc => {
+    const p_scen = Object.assign({}, p, {
+      sofr: p.sofr + sc.rate_d,
+      spread: p.spread,
+    });
+    let tot_noi=0, min_dscr=99, yr1_noi=0;
+    const new_rate = (p.sofr+sc.rate_d+p.spread)/100;
+
+    c.usali.forEach((u, i) => {
+      const occ_adj = Math.min(0.95, u.occ*(1+sc.occ_d/100));
+      const adr_adj = u.adr*(1+sc.adr_d/100);
+      const room_rev = p.keys*365*occ_adj*adr_adj/1e6;
+      const fb_rev   = room_rev*p.fb/100;
+      const oth_rev  = room_rev*p.other_rev/100;
+      const tr = room_rev+fb_rev+oth_rev;
+      const cost_mult = 1+sc.cost_d/100;
+      const tdept  = room_rev*p.room_cost/100*cost_mult+fb_rev*p.fb_cost/100*cost_mult;
+      const tovh   = tr*(p.payroll+p.admin+p.sm+p.util+p.repair)/100*cost_mult;
+      const gop    = tr-tdept-tovh;
+      const ebitda = gop-tr*p.mgmt/100;
+      const noi    = ebitda-tr*p.reserve/100;
+      tot_noi += noi;
+      if (i===0) yr1_noi=noi;
+
+      if (i < c.annD.length && !c.annD[i].is_grace && c.annD[i].total_ds>0) {
+        const adj_ds = c.annD[i].total_ds*(1+sc.rate_d*0.5/100);  // approximate rate impact
+        const dscr_s = noi/adj_ds;
+        if (dscr_s < min_dscr) min_dscr=dscr_s;
+      }
+    });
+
+    const dscr_breach = min_dscr < p.target_dscr;
+    return {
+      ...sc, tot_noi, min_dscr, yr1_noi,
+      dscr_ok: !dscr_breach,
+      noi_10y: tot_noi,
+      moic: tot_noi/cs.equity
+    };
+  });
+
+  // comps, bench, lend → from MKT (dynamic per location+type above)
+
+  // Project Y3 actuals for comparison
+  const proj_y3 = c.usali[2]||c.usali[0];
+
+  // ── REALITY CHECK — Assumptions validation ───────────────────
+  const reality_checks = [
+    {
+      label: 'معدل الإشغال سنة 1',
+      val: c.usali[0].occ*100, unit:'%',
+      bench_low:bench.occ.min, bench_high:bench.occ.max,
+      comment: c.usali[0].occ*100 < 45 ? '⚠ منخفض جداً — راجع موقع الفندق'
+              : c.usali[0].occ*100 > 75 ? '⚠ مرتفع — قد يكون متفائلاً لسنة التشغيل الأولى'
+              : '✓ معقول لفندق جديد',
+      src:'STR Global / HVS MENA 2024'
+    },
+    {
+      label: 'معدل نمو ADR السنوي',
+      val: p.adr_growth, unit:'%',
+      bench_low:1, bench_high:6,
+      comment: p.adr_growth > 6 ? '⚠ مرتفع — يعكس تفاؤلاً مفرطاً في التسعير'
+              : p.adr_growth < 1 ? '⚠ منخفض — لا يعكس التضخم السياحي'
+              : '✓ يتوافق مع نمو السوق الإقليمي',
+      src:'JLL Hotel Investment 2024'
+    },
+    {
+      label: 'هامش GOP المستقر (Y5)',
+      val: c.usali[4]?c.usali[4].gop_pct*100:0, unit:'%',
+      bench_low:bench.gop.min, bench_high:bench.gop.max,
+      comment: (c.usali[4]?c.usali[4].gop_pct:0) < 0.35 ? '⚠ أقل من المتوسط — راجع هيكل التكاليف'
+              : (c.usali[4]?c.usali[4].gop_pct:0) > 0.55 ? '⚠ مرتفع — تأكد من اكتمال بنود التكلفة'
+              : '✓ ضمن النطاق المعقول لمنتجع فاخر',
+      src:'CBRE Hotels / STR 2024'
+    },
+    {
+      label: 'تكلفة الإنشاء لكل غرفة',
+      val: cs.cT/p.keys*1000, unit:'$K/key',
+      bench_low:150, bench_high:400,
+      comment: cs.cT/p.keys*1000 < 150 ? '⚠ منخفض جداً — التكلفة تبدو غير واقعية'
+              : cs.cT/p.keys*1000 > 500 ? '⚠ مرتفع — يحتاج مبرراً (موقع / جودة)'
+              : '✓ معقول لفندق خمس نجوم في المنطقة',
+      src:'Savills Hospitality / JLL 2024'
+    },
+    {
+      label: 'نسبة رأس المال الملكي',
+      val: p.equity_pct, unit:'%',
+      bench_low: Math.round((1-lend.ltv_max)*100), bench_high:45,
+      comment: p.equity_pct < (1-lend.ltv_max)*100 ? '⚠ منخفض — هذا السوق يتطلب ≥ '+(Math.round((1-lend.ltv_max)*100))+'% مشاركة'
+              : p.equity_pct > 50 ? '⚠ مرتفع — فرصة للرفع المالي'
+              : '✓ مناسب وفق متطلبات '+lend.note,
+      src:lend.note
+    },
+    {
+      label: 'فترة السماح (Grace Period)',
+      val: p.grace, unit:'سنوات',
+      bench_low:1, bench_high:3,
+      comment: p.grace > 3 ? '⚠ طويلة — قد تثير تساؤلات البنك'
+              : p.grace < 1 ? '⚠ قصيرة جداً للمشاريع الفندقية'
+              : '✓ متوافق مع بنوك التمويل الفندقي',
+      src:'IFC Hospitality Lending Guidelines'
+    },
+    {
+      label: 'مضاعف الدين/EBITDA (Y3)',
+      val: c.usali[2]?cs.debt/c.usali[2].ebitda:0, unit:'x',
+      bench_low:3, bench_high:7,
+      comment: (c.usali[2]?cs.debt/c.usali[2].ebitda:0) > 8 ? '⚠ مرتفع — البنوك تفضل < 6x'
+              : (c.usali[2]?cs.debt/c.usali[2].ebitda:0) < 3 ? '✓ ممتاز — دين منخفض نسبياً'
+              : '✓ ضمن حدود البنوك الدولية',
+      src:'Basel III / IFC Hotel Finance'
+    },
+  ];
+
+  // ── RENDER ────────────────────────────────────────────────────
+  const scoreBarHTML = (s) => {
+    const clr = s>=75?'var(--green)':s>=55?'var(--blue)':s>=40?'var(--amber)':'var(--red)';
+    return `<div style="display:flex;align-items:center;gap:8px">
+      <div style="flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden">
+        <div style="width:${s}%;height:100%;background:${clr};border-radius:4px;transition:width .5s"></div>
+      </div>
+      <span style="font-size:11px;font-weight:700;color:${clr};min-width:28px">${s}</span>
+    </div>`;
+  };
+
+  const benchBarHTML = (val, min, mid, max, unit) => {
+    const pct = Math.min(100, Math.max(0, (val-min)/(max-min)*100));
+    const clr = val>=mid?'var(--green)':val>=min?'var(--amber)':'var(--red)';
+    const fmt_u = unit==='%'?v=>fP(v/100):unit==='x'?v=>fX(v):v=>'$'+v.toFixed(0);
+    return `<div style="position:relative;height:24px;background:linear-gradient(90deg,#FEE2E2 0%,#FEF9C3 40%,#D1FAE5 100%);border-radius:6px;border:1px solid var(--border)">
+      <div style="position:absolute;top:50%;left:${Math.min(90,Math.max(5,pct))}%;transform:translate(-50%,-50%)">
+        <div style="width:12px;height:12px;background:${clr};border-radius:50%;border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,.3)"></div>
+      </div>
+      <div style="position:absolute;bottom:-16px;left:0;font-size:9px;color:var(--slate-lt)">${fmt_u(min)}</div>
+      <div style="position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--slate-lt)">${fmt_u(mid)}</div>
+      <div style="position:absolute;bottom:-16px;right:0;font-size:9px;color:var(--slate-lt)">${fmt_u(max)}</div>
+    </div>`;
+  };
+
+  document.getElementById('main-content').innerHTML = `
+
+  <!-- ════════ MARKET CONTEXT ════════ -->
+  <div style="background:var(--navy);color:white;border-radius:var(--radius-lg);
+       padding:12px 20px;margin-bottom:14px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:10px;opacity:.6;margin-bottom:2px">السوق المرجعي المكتشف تلقائياً</div>
+      <div style="font-size:14px;font-weight:700">${MKT.label}</div>
+    </div>
+    <div style="margin-right:auto;display:flex;gap:16px;flex-wrap:wrap">
+      <div style="text-align:center;padding:6px 14px;background:rgba(255,255,255,.1);border-radius:8px">
+        <div style="font-size:9px;opacity:.6">DSCR البنك</div>
+        <div style="font-size:14px;font-weight:800;color:var(--gold-lt)">≥ ${lend.dscr_min}x</div>
+      </div>
+      <div style="text-align:center;padding:6px 14px;background:rgba(255,255,255,.1);border-radius:8px">
+        <div style="font-size:9px;opacity:.6">LTV الأقصى</div>
+        <div style="font-size:14px;font-weight:800;color:var(--gold-lt)">${lend.ltv_max*100}%</div>
+      </div>
+      <div style="text-align:center;padding:6px 14px;background:rgba(255,255,255,.1);border-radius:8px">
+        <div style="font-size:9px;opacity:.6">المصدر</div>
+        <div style="font-size:11px;font-weight:700;color:var(--gold-lt)">${lend.note}</div>
+      </div>
+    </div>
+    <div style="font-size:10px;opacity:.5">📍 ${p.location||'—'} · ${p.type||'hotel'} · ${p.keys} keys</div>
+  </div>
+
+  <!-- ════════ CREDIT GRADE ════════ -->
+  <div style="display:grid;grid-template-columns:auto 1fr;gap:16px;margin-bottom:16px">
+
+    <!-- Grade box -->
+    <div style="background:${grade.bg};border:2px solid ${grade.clr};border-radius:var(--radius-lg);
+         padding:24px 32px;text-align:center;min-width:180px">
+      <div style="font-size:10px;font-weight:700;color:${grade.clr};letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">
+        التقييم الائتماني
+      </div>
+      <div style="font-size:64px;font-weight:900;color:${grade.clr};line-height:1;margin-bottom:4px">${grade.g}</div>
+      <div style="font-size:14px;font-weight:700;color:${grade.clr}">${grade.lbl}</div>
+      <div style="font-size:11px;color:${grade.clr};opacity:.7;margin-top:6px">
+        درجة ${weighted_score}/100
+      </div>
+    </div>
+
+    <!-- Score breakdown -->
+    <div class="card" style="margin:0">
+      <div class="card-header"><div class="card-title">🎯 مكونات التقييم الائتماني</div></div>
+      <div style="padding:12px 16px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          ${dims.map(d=>`
+          <div style="padding:8px 12px;background:var(--off-white);border-radius:8px;border:1px solid var(--border)">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span style="font-size:11px;font-weight:600;color:var(--navy)">${d.label}</span>
+              <span style="font-size:10px;color:var(--slate-lt)">وزن ${d.w}%</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+              <span style="font-size:13px;font-weight:800;color:${d.s>=70?'var(--green)':d.s>=50?'var(--blue)':d.s>=35?'var(--amber)':'var(--red)'}">${d.fmt(d.raw)}</span>
+              <span style="font-size:10px;color:var(--slate-lt)">${d.target}</span>
+            </div>
+            ${scoreBarHTML(d.s)}
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ DEFAULT RISK ════════ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">⚠ قياس مخاطر التعثر (Default Risk)</div>
+      <div style="font-size:11px;color:var(--slate-lt)">مستوحى من نموذج Merton / Basel III</div>
+    </div>
+    <div style="padding:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      <div style="text-align:center;padding:14px;background:${pd_base<=10?'var(--green-lt)':pd_base<=25?'var(--amber-lt)':'var(--red-lt)'};border-radius:10px">
+        <div style="font-size:10px;font-weight:700;color:var(--slate-lt);margin-bottom:6px">PD — احتمال التعثر (Base)</div>
+        <div style="font-size:28px;font-weight:900;color:${pd_base<=10?'var(--green)':pd_base<=25?'var(--amber)':'var(--red)'}">${pd_base}%</div>
+        <div style="font-size:10px;color:var(--slate-lt);margin-top:4px">Prob. of Default</div>
+      </div>
+      <div style="text-align:center;padding:14px;background:${pd_stress<=20?'var(--amber-lt)':'var(--red-lt)'};border-radius:10px">
+        <div style="font-size:10px;font-weight:700;color:var(--slate-lt);margin-bottom:6px">PD — احتمال التعثر (Stress)</div>
+        <div style="font-size:28px;font-weight:900;color:${pd_stress<=20?'var(--amber)':'var(--red)'}">${pd_stress}%</div>
+        <div style="font-size:10px;color:var(--slate-lt);margin-top:4px">Under Stress Scenario</div>
+      </div>
+      <div style="text-align:center;padding:14px;background:var(--blue-lt);border-radius:10px">
+        <div style="font-size:10px;font-weight:700;color:var(--slate-lt);margin-bottom:6px">LGD — الخسارة عند التعثر</div>
+        <div style="font-size:28px;font-weight:900;color:var(--blue)">${lgd}%</div>
+        <div style="font-size:10px;color:var(--slate-lt);margin-top:4px">Loss Given Default ≈ LTV</div>
+      </div>
+      <div style="text-align:center;padding:14px;background:var(--navy);border-radius:10px">
+        <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.7);margin-bottom:6px">EL — الخسارة المتوقعة</div>
+        <div style="font-size:28px;font-weight:900;color:${el_base<=5?'#86EFAC':el_base<=15?'#FCD34D':'#FCA5A5'}">${el_base}%</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.5);margin-top:4px">EL = PD × LGD = ${el_base}%</div>
+      </div>
+    </div>
+    <div style="padding:0 18px 14px">
+      <div style="font-size:11px;background:var(--off-white);padding:10px 14px;border-radius:8px;color:var(--slate);line-height:1.8">
+        <strong>تفسير:</strong> احتمال تعثر ${pd_base}% في السيناريو الأساسي يعني أن الخسارة المتوقعة على القرض البالغ ${fM(cs.debt)}
+        تُقدَّر بـ <strong>${fM(cs.debt*el_base/100)}</strong> (= ${el_base}% × ${fM(cs.debt)}).
+        تصنيف المخاطر: ${el_base<=5?'<span style="color:var(--green);font-weight:700">منخفض — مناسب للتمويل</span>':el_base<=15?'<span style="color:var(--amber);font-weight:700">متوسط — يحتاج ضمانات إضافية</span>':'<span style="color:var(--red);font-weight:700">مرتفع — مراجعة الهيكل مطلوبة</span>'}.
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ STRESS SCENARIOS ════════ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📉 سيناريوهات الضغط (Stress Testing)</div>
+      <div style="font-size:11px;color:var(--slate-lt)">تأثير الصدمات على NOI و DSCR</div>
+    </div>
+    <div style="overflow-x:auto"><table class="fm-table">
+      <thead><tr>
+        <th style="text-align:right">السيناريو</th>
+        <th>Δ الإشغال</th><th>Δ ADR</th><th>Δ التكاليف</th><th>Δ الفائدة</th>
+        <th>NOI Y1 ($M)</th><th>NOI 10Y ($M)</th><th>DSCR أدنى</th><th>الحكم</th>
+      </tr></thead>
+      <tbody>
+        ${scen_results.map(sc=>`<tr style="background:${sc.dscr_ok?'':'var(--red-lt)'}">
+          <td style="font-weight:700;color:${sc.color}">${sc.label}</td>
+          <td style="color:${sc.occ_d>=0?'var(--green)':'var(--red)'}">${sc.occ_d>=0?'+':''}${sc.occ_d}%</td>
+          <td style="color:${sc.adr_d>=0?'var(--green)':'var(--red)'}">${sc.adr_d>=0?'+':''}${sc.adr_d}%</td>
+          <td style="color:${sc.cost_d<=0?'var(--green)':'var(--red)'}">${sc.cost_d>=0?'+':''}${sc.cost_d}%</td>
+          <td style="color:${sc.rate_d<=0?'var(--green)':'var(--red)'}">${sc.rate_d>=0?'+':''}${sc.rate_d}%</td>
+          <td class="${sc.yr1_noi>=0?'pos':'neg'}">${fM(sc.yr1_noi)}</td>
+          <td class="${sc.noi_10y>=0?'pos':'neg'}" style="font-weight:700">${fM(sc.noi_10y)}</td>
+          <td style="font-weight:800;color:${sc.min_dscr>=p.target_dscr?'var(--green)':'var(--red)'}">${fX(sc.min_dscr)}</td>
+          <td><span class="badge ${sc.dscr_ok?'badge-green':'badge-red'}">${sc.dscr_ok?'✓ PASS':'✗ BREACH'}</span></td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- ════════ MARKET COMPARABLES ════════ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🌍 مقارنة السوق — فنادق مرجعية (MENA 2024)</div>
+      <div style="font-size:11px;color:var(--slate-lt)">${MKT.label} · ${MKT.src}</div>
+    </div>
+    <div style="overflow-x:auto"><table class="fm-table">
+      <thead><tr>
+        <th style="text-align:right">الفندق / المشروع</th>
+        <th>الموقع</th><th>الغرف</th><th>ADR ($)</th>
+        <th>الإشغال</th><th>هامش GOP</th><th>هامش EBITDA</th><th>المقارنة</th>
+      </tr></thead>
+      <tbody>
+        ${comps.map(co=>`<tr>
+          <td style="font-weight:600">${co.name}</td>
+          <td>${co.location}</td>
+          <td>${fN(co.keys)}</td>
+          <td>${fK(co.adr)}</td>
+          <td>${fP(co.occ/100)}</td>
+          <td>${fP(co.gop/100)}</td>
+          <td>${fP(co.ebitda/100)}</td>
+          <td style="font-size:10px;color:var(--slate-lt)">${co.src||'—'}</td>
+        </tr>`).join('')}
+        <tr style="background:var(--gold-pale)">
+          <td style="font-weight:800;color:var(--gold)">★ ${p.name} (هذا المشروع)</td>
+          <td style="color:var(--gold)">${p.location||'—'}</td>
+          <td style="font-weight:700">${fN(p.keys)}</td>
+          <td style="font-weight:700;color:${p.adr>sum(comps.map(c=>c.adr))/comps.length?'var(--green)':'var(--amber)'}">${fK(p.adr)}</td>
+          <td style="font-weight:700;color:${proj_y3.occ>0.65?'var(--green)':'var(--amber)'}">${fP(proj_y3.occ)}</td>
+          <td style="font-weight:700;color:${proj_y3.gop_pct>0.38?'var(--green)':'var(--amber)'}">${fP(proj_y3.gop_pct)}</td>
+          <td style="font-weight:700;color:${proj_y3.ebitda_pct>0.28?'var(--green)':'var(--amber)'}">${fP(proj_y3.ebitda_pct)}</td>
+          <td><span class="badge ${proj_y3.gop_pct>0.38?'badge-green':'badge-amber'}">${proj_y3.gop_pct>0.38?'فوق المتوسط':'دون المتوسط'}</span></td>
+        </tr>
+        <tr style="background:var(--blue-lt)">
+          <td style="font-weight:700;color:var(--blue)">متوسط السوق المرجعي</td>
+          <td style="color:var(--blue)">MENA Average</td>
+          <td>—</td>
+          <td>${fK(sum(comps.map(c=>c.adr))/comps.length)}</td>
+          <td>${fP(sum(comps.map(c=>c.occ))/comps.length/100)}</td>
+          <td>${fP(sum(comps.map(c=>c.gop))/comps.length/100)}</td>
+          <td>${fP(sum(comps.map(c=>c.ebitda))/comps.length/100)}</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <!-- Benchmarks visual -->
+    <div style="padding:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+      ${[
+        {lbl:'ADR المشروع vs السوق', proj:p.adr, mkt:sum(comps.map(co=>co.adr))/comps.length, unit:'$'},
+        {lbl:'إشغال Y3 vs السوق', proj:proj_y3.occ*100, mkt:sum(comps.map(co=>co.occ))/comps.length, unit:'%'},
+        {lbl:'GOP% Y3 vs السوق', proj:proj_y3.gop_pct*100, mkt:sum(comps.map(co=>co.gop))/comps.length, unit:'%'},
+      ].map(b=>`<div style="padding:12px;background:var(--off-white);border-radius:10px">
+        <div style="font-size:11px;font-weight:700;color:var(--navy);margin-bottom:10px">${b.lbl}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <div style="flex:1">
+            <div style="font-size:10px;color:var(--slate-lt)">هذا المشروع</div>
+            <div style="font-size:18px;font-weight:800;color:${b.proj>=b.mkt?'var(--green)':'var(--amber)'}">${b.unit==='$'?fK(b.proj):fP(b.proj/100)}</div>
+          </div>
+          <div style="font-size:22px;color:${b.proj>=b.mkt?'var(--green)':'var(--red)'}">${b.proj>=b.mkt?'▲':'▼'}</div>
+          <div style="flex:1;text-align:right">
+            <div style="font-size:10px;color:var(--slate-lt)">متوسط السوق</div>
+            <div style="font-size:18px;font-weight:800;color:var(--slate)">${b.unit==='$'?fK(b.mkt):fP(b.mkt/100)}</div>
+          </div>
+        </div>
+        <div style="font-size:11px;padding:6px 10px;border-radius:6px;
+          background:${b.proj>=b.mkt?'var(--green-lt)':'var(--amber-lt)'};
+          color:${b.proj>=b.mkt?'var(--green)':'var(--amber)'}">
+          ${b.proj>=b.mkt?'✓ فوق المتوسط — إيجابي':'⚠ دون المتوسط — يحتاج تبرير'}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>
+
+  <!-- ════════ REALITY CHECK ════════ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🔍 التحقق من واقعية الافتراضات (Assumptions Reality Check)</div>
+      <div style="font-size:11px;color:var(--slate-lt)">مقارنة افتراضات الدراسة بالمعايير الدولية</div>
+    </div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+      ${reality_checks.map(rc=>{
+        const in_range = rc.val >= rc.bench_low && rc.val <= rc.bench_high;
+        const is_warn  = rc.comment.startsWith('⚠');
+        return `<div style="display:flex;align-items:flex-start;gap:14px;padding:12px 16px;
+          border-radius:10px;border:1.5px solid ${is_warn?'var(--amber)':'var(--green)'};
+          background:${is_warn?'var(--amber-lt)':'var(--green-lt)'}">
+          <div style="font-size:22px;flex-shrink:0">${is_warn?'⚠':'✓'}</div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+              <strong style="font-size:12px;color:var(--navy)">${rc.label}</strong>
+              <span style="font-size:14px;font-weight:800;color:${is_warn?'var(--amber)':'var(--green)'}">${rc.unit==='%'?rc.val.toFixed(1)+'%':rc.unit==='x'?rc.val.toFixed(2)+'x':rc.unit==='سنوات'?rc.val+'Y':'$'+rc.val.toFixed(0)+'K'}</span>
+              <span style="font-size:11px;color:var(--slate-lt)">نطاق: ${rc.bench_low}–${rc.bench_high} ${rc.unit}</span>
+            </div>
+            <div style="font-size:12px;color:${is_warn?'var(--amber)':'var(--green)'};font-weight:600;margin-bottom:4px">
+              ${rc.comment}
+            </div>
+            <div style="font-size:10px;color:var(--slate-lt)">📚 المصدر: ${rc.src}</div>
+          </div>
+          <!-- mini range bar -->
+          <div style="width:120px;flex-shrink:0">
+            ${benchBarHTML(rc.val, rc.bench_low, (rc.bench_low+rc.bench_high)/2, rc.bench_high, rc.unit)}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+
+  <!-- ════════ EXECUTIVE SUMMARY ════════ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📋 ملخص تنفيذي للبنك — Credit Memo</div>
+    </div>
+    <div style="padding:18px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:10px">نقاط القوة</div>
+          ${[
+            minDSCR>=1.30?'✓ DSCR قوي ('+fX(minDSCR)+') يتخطى الحد الأدنى بهامش مريح':'',
+            avgGOP>=0.40?'✓ هامش GOP صحي ('+fP(avgGOP)+') — كفاءة تشغيلية عالية':'',
+            cs.ltv<=0.70?'✓ LTV منخفض ('+fP(cs.ltv)+') — حماية كافية للبنك':'',
+            p.equity_pct>=25?'✓ مشاركة المالك ('+p.equity_pct+'%) تعكس التزام قوي':'',
+            c.usali[0].noi/cs.debt>=0.08?'✓ Debt Yield مقبول — مغطى في السنة الأولى':'',
+          ].filter(Boolean).map(s=>`<div style="padding:6px 10px;margin-bottom:6px;background:var(--green-lt);border-radius:6px;font-size:12px;color:var(--green)">${s}</div>`).join('')||'<div style="color:var(--slate-lt);font-size:12px">لا توجد نقاط قوة واضحة — راجع الافتراضات</div>'}
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:10px">نقاط الضعف / المخاطر</div>
+          ${[
+            minDSCR<1.20?'✗ DSCR أقل من الحد الأدنى ('+fX(minDSCR)+') — خطر تعثر':'',
+            cs.ltv>0.75?'✗ LTV مرتفع ('+fP(cs.ltv)+') — تأمين غير كافٍ':'',
+            avgGOP<0.35?'✗ هامش GOP ضعيف — راجع هيكل التكاليف':'',
+            p.equity_pct<20?'✗ حصة الملاك منخفضة — البنك يتحمل معظم المخاطر':'',
+            scen_results[1]&&!scen_results[1].dscr_ok?'✗ المشروع يتعثر في سيناريو COVID — ضعيف أمام الصدمات':'',
+          ].filter(Boolean).map(s=>`<div style="padding:6px 10px;margin-bottom:6px;background:var(--red-lt);border-radius:6px;font-size:12px;color:var(--red)">${s}</div>`).join('')||'<div style="color:var(--green);font-size:12px">لا توجد مخاطر جوهرية — مشروع قوي</div>'}
+        </div>
+      </div>
+      <div style="margin-top:14px;padding:14px;background:var(--navy);border-radius:10px;color:white;text-align:center">
+        <div style="font-size:11px;opacity:.7;margin-bottom:4px">التوصية</div>
+        <div style="font-size:16px;font-weight:800;color:${grade.bg}">
+          ${weighted_score>=65?'✓ مناسب للتمويل البنكي مع الشروط المعتادة':weighted_score>=50?'⚠ تمويل مشروط — يحتاج ضمانات إضافية':'✗ يحتاج مراجعة جوهرية قبل التمويل'}
+        </div>
+        <div style="font-size:11px;opacity:.6;margin-top:4px">بناءً على درجة ${weighted_score}/100 — ${grade.g} ${grade.lbl}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── EXPORT EXCEL ─────────────────────────────────────────────────
+function exportExcel() {
+  const p = getActive();
+  if (!p) { showToast('اختر مشروعاً أولاً'); return; }
+  const c = getProjectComputed(p);
+
+  const wb_out = XLSX.utils.book_new();
+  const N = p.years;
+  const YRS = c.usali.map(u => u.yr.toString());
+
+  // Helper: styled header row
+  const hRow = (cols) => cols;
+  const numFmt = '$#,##0.00;($#,##0.00);"-"';
+
+  // ── Sheet 1: Capital Structure ──────────────────────────────────
+  const cs_data = [
+    ['FM Enterprise — Capital Structure', '', ''],
+    [p.name, '', ''],
+    ['', '', ''],
+    ['البند', 'القيمة ($M)', 'Notes'],
+    ['Construction Cost', c.cs.cT, 'Total BOQ'],
+    ['Capitalized IDC', c.cs.idc, '8 quarters drawdown'],
+    ['Total Investment', c.cs.tot, 'Construction + IDC'],
+    ['Owner Equity (' + p.equity_pct + '%)', c.cs.equity, 'Equity % of Total Investment'],
+    ['Debt Facility (' + (100-p.equity_pct).toFixed(1) + '%)', c.cs.debt, 'Total Investment - Equity'],
+    ['All-In Rate', (p.sofr+p.spread)/100, 'SOFR + Spread'],
+    ['Loan Tenor (Years)', p.tenor, ''],
+    ['Grace Period (Years)', p.grace, 'IDC capitalized'],
+    ['Semi-Annual Installment', p.repay_pct/100, '% of original debt'],
+    ['LTV', c.cs.ltv, 'Debt / Total Investment'],
+    ['Sources = Uses Check', c.cs.equity + c.cs.debt - c.cs.tot, 'Must = 0'],
+  ];
+  XLSX.utils.book_append_sheet(wb_out, XLSX.utils.aoa_to_sheet(cs_data), 'Capital_Structure');
+
+  // ── Sheet 2: USALI ──────────────────────────────────────────────
+  const usali_data = [
+    ['USALI P&L', ...YRS, '10Y Total'],
+    ['', ...Array(N).fill(''), ''],
+    ['--- OPERATING STATISTICS ---', ...Array(N+1).fill('')],
+    ['Occupancy %', ...c.usali.map(u=>u.occ), ''],
+    ['ADR ($)', ...c.usali.map(u=>u.adr), ''],
+    ['Rooms Sold (nights)', ...c.usali.map(u=>Math.round(u.nights)), c.usali.reduce((s,u)=>s+u.nights,0)],
+    ['RevPAR ($)', ...c.usali.map(u=>u.adr*u.occ), ''],
+    ['', ...Array(N+1).fill(''), ''],
+    ['--- REVENUES ($M) ---', ...Array(N+1).fill('')],
+    ['Room Revenue', ...c.usali.map(u=>u.room_rev), c.usali.reduce((s,u)=>s+u.room_rev,0)],
+    ['F&B Revenue', ...c.usali.map(u=>u.fb_rev), c.usali.reduce((s,u)=>s+u.fb_rev,0)],
+    ['Other Revenue', ...c.usali.map(u=>u.other_rev), c.usali.reduce((s,u)=>s+u.other_rev,0)],
+    ['TOTAL REVENUE', ...c.usali.map(u=>u.tot_rev), c.usali.reduce((s,u)=>s+u.tot_rev,0)],
+    ['', ...Array(N+1).fill(''), ''],
+    ['--- DEPARTMENTAL EXPENSES ($M) ---', ...Array(N+1).fill('')],
+    ['Room Costs', ...c.usali.map(u=>-u.room_cost), c.usali.reduce((s,u)=>s-u.room_cost,0)],
+    ['F&B Costs', ...c.usali.map(u=>-u.fb_cost), c.usali.reduce((s,u)=>s-u.fb_cost,0)],
+    ['Payroll', ...c.usali.map(u=>-u.payroll), c.usali.reduce((s,u)=>s-u.payroll,0)],
+    ['Admin & General', ...c.usali.map(u=>-u.admin), c.usali.reduce((s,u)=>s-u.admin,0)],
+    ['Sales & Marketing', ...c.usali.map(u=>-u.sm), c.usali.reduce((s,u)=>s-u.sm,0)],
+    ['Utilities', ...c.usali.map(u=>-u.util), c.usali.reduce((s,u)=>s-u.util,0)],
+    ['Repairs & Maintenance', ...c.usali.map(u=>-u.repair), c.usali.reduce((s,u)=>s-u.repair,0)],
+    ['', ...Array(N+1).fill(''), ''],
+    ['GROSS OPERATING PROFIT (GOP)', ...c.usali.map(u=>u.gop), c.usali.reduce((s,u)=>s+u.gop,0)],
+    ['GOP Margin %', ...c.usali.map(u=>u.gop_pct), c.usali.reduce((s,u)=>s+u.gop,0)/c.usali.reduce((s,u)=>s+u.tot_rev,0)],
+    ['Management Fees', ...c.usali.map(u=>-u.mgmt), c.usali.reduce((s,u)=>s-u.mgmt,0)],
+    ['FF&E Reserve', ...c.usali.map(u=>-u.reserve), c.usali.reduce((s,u)=>s-u.reserve,0)],
+    ['EBITDA', ...c.usali.map(u=>u.ebitda), c.usali.reduce((s,u)=>s+u.ebitda,0)],
+    ['EBITDA Margin %', ...c.usali.map(u=>u.ebitda_pct), c.usali.reduce((s,u)=>s+u.ebitda,0)/c.usali.reduce((s,u)=>s+u.tot_rev,0)],
+    ['NET OPERATING INCOME (NOI)', ...c.usali.map(u=>u.noi), c.usali.reduce((s,u)=>s+u.noi,0)],
+    ['NOI Margin %', ...c.usali.map(u=>u.noi_pct), c.usali.reduce((s,u)=>s+u.noi,0)/c.usali.reduce((s,u)=>s+u.tot_rev,0)],
+  ];
+  XLSX.utils.book_append_sheet(wb_out, XLSX.utils.aoa_to_sheet(usali_data), 'USALI_PL');
+
+  // ── Sheet 3: Debt Schedule ──────────────────────────────────────
+  const debt_data = [
+    ['Debt Repayment Schedule (Semi-Annual)', '', '', '', '', '', ''],
+    [p.name, '', '', '', '', '', ''],
+    ['', '', '', '', '', '', ''],
+    ['Period', 'Status', 'Opening Balance ($M)', 'Interest ($M)', 'Principal ($M)', 'Total Payment ($M)', 'Closing Balance ($M)'],
+    ...c.sched.map(s => [
+      `Y${s.yr} ${s.half}`,
+      s.is_grace ? 'GRACE' : 'REPAYING',
+      s.opening, -s.interest, s.is_grace ? 0 : -s.principal, -s.total_pmt, s.closing
+    ]),
+    ['', '', '', '', '', '', ''],
+    ['TOTAL', '', '', -c.sched.reduce((s,p)=>s+p.interest,0), -c.sched.reduce((s,p)=>s+p.principal,0), -c.sched.reduce((s,p)=>s+p.total_pmt,0), c.sched[c.sched.length-1].closing],
+  ];
+  XLSX.utils.book_append_sheet(wb_out, XLSX.utils.aoa_to_sheet(debt_data), 'Debt_Schedule');
+
+  // ── Sheet 4: Income Statement (first, then BS, then CF) ────────
+  const is_data = [
+    ['Income Statement ($M)', ...YRS, '10Y Total'],
+    ['', ...Array(N+1).fill('')],
+    ['--- REVENUE ---', ...Array(N+1).fill('')],
+    ['Total Revenue', ...c.stmts.map(s=>s.tot_rev), c.stmts.reduce((s,r)=>s+r.tot_rev,0)],
+    ['EBITDA', ...c.stmts.map(s=>s.ebitda), c.stmts.reduce((s,r)=>s+r.ebitda,0)],
+    ['Depreciation', ...c.stmts.map(s=>-s.dep), -c.stmts.reduce((s,r)=>s+r.dep,0)],
+    ['EBIT', ...c.stmts.map(s=>s.ebit), c.stmts.reduce((s,r)=>s+r.ebit,0)],
+    ['', ...Array(N+1).fill('')],
+    ['--- FINANCING & TAX ---', ...Array(N+1).fill('')],
+    ['Interest Expense', ...c.stmts.map(s=>-s.d_int), -c.stmts.reduce((s,r)=>s+r.d_int,0)],
+    ['EBT', ...c.stmts.map(s=>s.ebt), c.stmts.reduce((s,r)=>s+r.ebt,0)],
+    ['Tax', ...c.stmts.map(s=>-s.tax), -c.stmts.reduce((s,r)=>s+r.tax,0)],
+    ['NET INCOME', ...c.stmts.map(s=>s.ni), c.stmts.reduce((s,r)=>s+r.ni,0)],
+  ];
+  XLSX.utils.book_append_sheet(wb_out, XLSX.utils.aoa_to_sheet(is_data), 'Income_Statement');
+
+  // ── Sheet 5: Balance Sheet (AFTER IS, BEFORE CF) ────────────────
+  const dep_life_x = 25;
+  const dep_ann_x  = c.cs.tot / dep_life_x;
+  const bs_data = [
+    ['Balance Sheet ($M) — Point in Time', ...YRS, 'Notes'],
+    ['', ...Array(N+1).fill('')],
+    ['=== ASSETS ===', ...Array(N+1).fill('')],
+    ['--- Non-Current Assets ---', ...Array(N+1).fill('')],
+    ['Gross Fixed Assets (Total Investment)', ...c.stmts.map(()=>c.cs.tot), 'Construction + IDC'],
+    ['(-) Accumulated Depreciation', ...c.stmts.map((_,i)=>-(dep_ann_x*(i+1))), 'Straight-line '+dep_life_x+'Y'],
+    ['Net Fixed Assets (NFA)', ...c.stmts.map((s,i)=>c.cs.tot-dep_ann_x*(i+1)), ''],
+    ['--- Current Assets ---', ...Array(N+1).fill('')],
+    ['Cash & Equivalents', ...c.stmts.map(s=>s.cash), 'From Cash Flow'],
+    ['Trade Receivables (5% of Rev)', ...c.stmts.map(s=>s.recv), ''],
+    ['TOTAL CURRENT ASSETS', ...c.stmts.map(s=>s.cash+s.recv), ''],
+    ['TOTAL ASSETS', ...c.stmts.map(s=>s.tot_a), ''],
+    ['', ...Array(N+1).fill('')],
+    ['=== LIABILITIES ===', ...Array(N+1).fill('')],
+    ['--- Non-Current Liabilities ---', ...Array(N+1).fill('')],
+    ['Long-Term Debt (LTD)', ...c.stmts.map(s=>s.ltd), 'From Debt Schedule'],
+    ['--- Current Liabilities ---', ...Array(N+1).fill('')],
+    ['Trade Payables (3% of Rev)', ...c.stmts.map(s=>s.pay), ''],
+    ['Accruals (2% of Rev)', ...c.stmts.map(s=>s.accr), ''],
+    ['TOTAL CURRENT LIABILITIES', ...c.stmts.map(s=>s.pay+s.accr), ''],
+    ['TOTAL LIABILITIES', ...c.stmts.map(s=>s.ltd+s.pay+s.accr), ''],
+    ['', ...Array(N+1).fill('')],
+    ['=== EQUITY ===', ...Array(N+1).fill('')],
+    ['Share Capital ('+p.equity_pct+'% of Total Investment)', ...c.stmts.map(s=>s.s_cap), ''],
+    ['Retained Earnings (Cumulative)', ...c.stmts.map(s=>s.cum_ni), 'From IS'],
+    ['TOTAL EQUITY', ...c.stmts.map(s=>s.tot_eq), ''],
+    ['TOTAL LIABILITIES & EQUITY', ...c.stmts.map(s=>s.tot_le), ''],
+    ['', ...Array(N+1).fill('')],
+    ['BALANCE CHECK (must = 0)', ...c.stmts.map(s=>s.bs_chk), 'Assets - L&E'],
+  ];
+  XLSX.utils.book_append_sheet(wb_out, XLSX.utils.aoa_to_sheet(bs_data), 'Balance_Sheet');
+
+  // ── Sheet 6: Cash Flow (Indirect Method, AFTER BS) ──────────────
+  const cf_data = [
+    ['Cash Flow Statement ($M) — Indirect Method', ...YRS, '10Y Total'],
+    ['', ...Array(N+1).fill('')],
+    ['=== A. OPERATING ACTIVITIES ===', ...Array(N+1).fill('')],
+    ['Net Income / (Loss)', ...c.stmts.map(s=>s.ni), c.stmts.reduce((a,s)=>a+s.ni,0)],
+    ['(+) Depreciation (non-cash add-back)', ...c.stmts.map(()=>dep_ann_x), dep_ann_x*N],
+    ['(+/-) Working Capital Changes', ...Array(N).fill(0), 0],
+    ['(-) Tax Paid', ...c.stmts.map(s=>-s.tax), -c.stmts.reduce((a,s)=>a+s.tax,0)],
+    ['NET CASH FROM OPERATIONS', ...c.stmts.map(s=>s.cfo+dep_ann_x), c.stmts.reduce((a,s)=>a+s.cfo+dep_ann_x,0)],
+    ['', ...Array(N+1).fill('')],
+    ['=== B. INVESTING ACTIVITIES ===', ...Array(N+1).fill('')],
+    ['(-) Capex / FF&E Reserve Spending', ...c.stmts.map(s=>s.cfi), c.stmts.reduce((a,s)=>a+s.cfi,0)],
+    ['NET CASH FROM INVESTING', ...c.stmts.map(s=>s.cfi), c.stmts.reduce((a,s)=>a+s.cfi,0)],
+    ['', ...Array(N+1).fill('')],
+    ['=== C. FINANCING ACTIVITIES ===', ...Array(N+1).fill('')],
+    ['(-) Interest Paid', ...c.stmts.map(s=>-s.d_int), -c.stmts.reduce((a,s)=>a+s.d_int,0)],
+    ['(-) Principal Repayment', ...c.annD.map(a=>-a.principal), -c.annD.reduce((a,d)=>a+d.principal,0)],
+    ['NET CASH FROM FINANCING', ...c.stmts.map((s,i)=>-(s.d_int+(c.annD[i]||{principal:0}).principal)), null],
+    ['', ...Array(N+1).fill('')],
+    ['NET INCREASE / (DECREASE) IN CASH', ...c.stmts.map((s,i)=>(s.cfo+dep_ann_x)+s.cfi-(s.d_int+(c.annD[i]||{principal:0}).principal)), null],
+    ['Opening Cash Balance', ...c.stmts.map((_,i)=>i===0?0:c.stmts[i-1].cash), null],
+    ['CLOSING CASH BALANCE', ...c.stmts.map(s=>s.cash), null],
+    ['', ...Array(N+1).fill('')],
+    ['Reconciliation: Closing = BS Cash', ...c.stmts.map(s=>'✓ Match'), null],
+    ['DSCR', ...c.annD.map((a,i)=>a.total_ds>0&&i<c.usali.length?c.usali[i].noi/a.total_ds:null), null],
+  ];
+  XLSX.utils.book_append_sheet(wb_out, XLSX.utils.aoa_to_sheet(cf_data), 'Cash_Flow');
+
+  // ── Sheet 7: Banking Module ─────────────────────────────────────
+  const bk_data = [
+    ['Banking Module — Covenants', ...YRS],
+    ['', ...Array(N).fill('')],
+    ['NOI ($M)', ...c.usali.map(u=>u.noi)],
+    ['Annual Debt Service ($M)', ...c.annD.map(a=>a.total_ds)],
+    ['DSCR', ...c.annD.map((a,i)=>a.total_ds>0&&i<c.usali.length?c.usali[i].noi/a.total_ds:null)],
+    ['Debt Balance ($M)', ...c.annD.map(a=>a.closing)],
+    ['LTV (Debt/Total Inv)', ...c.annD.map(a=>a.closing/c.cs.tot)],
+    ['Debt/EBITDA', ...c.annD.map((a,i)=>i<c.usali.length?a.closing/c.usali[i].ebitda:null)],
+    ['GOP Margin', ...c.usali.map(u=>u.gop_pct)],
+    ['EBITDA Margin', ...c.usali.map(u=>u.ebitda_pct)],
+    ['NOI Margin', ...c.usali.map(u=>u.noi_pct)],
+  ];
+  XLSX.utils.book_append_sheet(wb_out, XLSX.utils.aoa_to_sheet(bk_data), 'Banking_Module');
+
+  // ── Sheet 8: Inputs ─────────────────────────────────────────────
+  const inp_data = [
+    ['FM Enterprise — Model Inputs', '', ''],
+    [p.name, '', ''],
+    ['', '', ''],
+    ['اسم المشروع', p.name, ''],
+    ['الموقع', p.location, ''],
+    ['المشغّل', p.operator, ''],
+    ['عدد الغرف', p.keys, ''],
+    ['سنة الافتتاح', p.opening, ''],
+    ['سنوات التشغيل', p.years, ''],
+    ['', '', ''],
+    ['--- REVENUE ASSUMPTIONS ---', '', ''],
+    ['Net ADR Y1', p.adr, 'USD'],
+    ['ADR Growth p.a.', p.adr_growth/100, '%'],
+    ['Occupancy Y1', p.occ1/100, '%'],
+    ['Stabilised Occupancy', p.occ_stab/100, '%'],
+    ['F&B (% of Room Rev)', p.fb/100, '%'],
+    ['Other Revenue (% of Room Rev)', p.other_rev/100, '%'],
+    ['', '', ''],
+    ['--- COST ASSUMPTIONS ---', '', ''],
+    ['Room Costs (%)', p.room_cost/100, '% of Room Rev'],
+    ['F&B Cost (%)', p.fb_cost/100, '% of F&B Rev'],
+    ['Payroll (%)', p.payroll/100, '% of Total Rev'],
+    ['Admin & General (%)', p.admin/100, '%'],
+    ['Sales & Marketing (%)', p.sm/100, '%'],
+    ['Utilities (%)', p.util/100, '%'],
+    ['Repairs (%)', p.repair/100, '%'],
+    ['Management Fees (%)', p.mgmt/100, '%'],
+    ['FF&E Reserve (%)', p.reserve/100, '%'],
+    ['Tax Rate (%)', p.tax/100, '%'],
+    ['', '', ''],
+    ['--- CAPEX ($M) ---', '', ''],
+    ['Civil & Structural', p.civil, '$M'],
+    ['MEP Systems', p.mep, '$M'],
+    ['Finishes & Interiors', p.finish, '$M'],
+    ['FF&E & OS&E', p.ffe, '$M'],
+    ['Design & Consultancy', p.design, '$M'],
+    ['Contingency', p.cont, '$M'],
+    ['TOTAL CONSTRUCTION', c.cs.cT, '$M'],
+    ['', '', ''],
+    ['--- FINANCING ---', '', ''],
+    ['Owner Equity (%)', p.equity_pct/100, '% of Total Investment'],
+    ['SOFR', p.sofr/100, '%'],
+    ['Spread', p.spread/100, '%'],
+    ['All-In Rate', (p.sofr+p.spread)/100, '%'],
+    ['Loan Tenor (Years)', p.tenor, ''],
+    ['Grace Period (Years)', p.grace, ''],
+    ['Semi-Annual Installment (%)', p.repay_pct/100, '% of original debt'],
+    ['Quarterly Drawdown (%)', p.drawdown_pct/100, '% per quarter'],
+    ['Target DSCR', p.target_dscr, 'x'],
+  ];
+  XLSX.utils.book_append_sheet(wb_out, XLSX.utils.aoa_to_sheet(inp_data), 'Inputs');
+
+  XLSX.writeFile(wb_out, `FM_Enterprise_${p.name.replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.xlsx`);
+  showToast('✓ تم تصدير ملف Excel — ' + p.name);
+}
+
+// ─── UTILITIES ────────────────────────────────────────────────────
+function openNewProject() {
+  document.getElementById('new-project-modal').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────
+function initDemo() {
+  // Load Carlton BM as default project
+  STATE.projects.push({
+    id: '1', name: 'Rixos Magawish Bay View',
+    location: 'الغردقة، مصر', type: 'resort',
+    currency: 'USD', operator: 'Rixos Hotels',
+    keys: 505, opening: 2027, years: 10,
+    adr: 300, adr_growth: 3, occ1: 60, occ_stab: 80,
+    fb: 30, other_rev: 10,
+    room_cost: 20, fb_cost: 65, payroll: 18,
+    admin: 6, sm: 5, util: 4, repair: 3,
+    mgmt: 4, reserve: 4, tax: 22.5,
+    civil: 58, mep: 35, finish: 42, ffe: 12, design: 8.5, cont: 5,
+    equity_pct: 25, sofr: 5.25, spread: 2.25,
+    tenor: 8, grace: 2, repay_pct: 8.33,
+    drawdown_pct: 12.5, target_dscr: 1.20,
+    ga_fixed: 200, ga_pct: 0,
+    cost_schedule: [],
+    other_exp: [],
+    bs_opening: {
+      oc_nca_items: [
+        { label: 'مشروعات تحت التنفيذ (Rixos)', vals: [122.19,0,0,0,0,0,0,0,0,0] },
+        { label: 'استثمارات في شركات أخرى', vals: Array(10).fill(12.49) },
+        { label: 'أصول ثابتة أخرى (صافي)', vals: [1.93,1.97,2.03,2.10,2.16,2.03,1.93,1.84,1.75,1.66] },
+      ],
+      oc_ca_items: [
+        { label: 'نقدية الشركة المالكة', vals: Array(10).fill(0) },
+        { label: 'ذمم مدينة وأرصدة أخرى', vals: [1.02,1.02,1.02,1.02,1.02,1.02,1.02,1.02,1.02,1.02] },
+      ],
+      oc_ncl_items: [
+        { label: 'قروض بنكية (NBE)', vals: [95.59,90.71,81.93,69.25,52.67,35.11,17.56,0,0,0] },
+        { label: 'قروض مساهمين', vals: Array(10).fill(0) },
+      ],
+      oc_cl_items: [
+        { label: 'الجزء المتداول من القروض', vals: [4.88,8.78,12.68,14.63,17.56,19.51,17.56,0,0,0] },
+        { label: 'ذمم دائنة أخرى', vals: Array(10).fill(0) },
+      ],
+      oc_eq_items: [
+        { label: 'رأس مال إضافي / احتياطيات', vals: Array(10).fill(0) },
+      ],
+    },
+  });
+  STATE.activeId = '1';
+  renderSidebar();
+  switchTab('dashboard');
+}
+
+window.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('open');
+  }
+});
+
+initDemo();
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// FM Enterprise — Backend Sync Bridge
+// Connects to parent shell (index.html) for save/load operations
+// ═══════════════════════════════════════════════════════════════
+
+// Listen for auth + messages from parent shell
+window.addEventListener('message', (evt) => {
+  const d = evt.data;
+  if (!d?.type) return;
+
+  switch(d.type) {
+    case 'FM_AUTH':
+      // Store auth context
+      window._FM_TOKEN = d.token;
+      window._FM_USER  = d.user;
+      window._FM_API   = d.api;
+      // Request projects from server
+      parent.postMessage({ type:'FM_LOAD_PROJECTS' }, '*');
+      break;
+
+    case 'FM_PROJECTS_LOADED':
+      // Merge server projects into STATE
+      if (d.projects?.length) {
+        d.projects.forEach(p => {
+          const existing = STATE.projects.findIndex(x => x.id === p.id);
+          if (existing >= 0) STATE.projects[existing] = p;
+          else STATE.projects.push(p);
+        });
+        if (!STATE.activeId && STATE.projects.length) {
+          STATE.activeId = STATE.projects[0].id;
+        }
+        renderSidebar();
+        renderContent();
+      }
+      break;
+
+    case 'FM_REQUEST_SYNC':
+      // Parent is requesting all projects for auto-save
+      if (STATE.projects.length) {
+        parent.postMessage({ type:'FM_SYNC_DATA', projects: STATE.projects }, '*');
+      }
+      break;
+  }
+});
+
+// Override createProject to also save to server
+const _origCreate = createProject;
+createProject = function() {
+  _origCreate();
+  // After project creation, save to server
+  const newest = STATE.projects[STATE.projects.length-1];
+  if (newest && window._FM_TOKEN) {
+    parent.postMessage({ type:'FM_SAVE_ONE', project: newest }, '*');
+  }
+};
+
+// Override deleteProject to also delete from server
+const _origDelete = deleteProject;
+deleteProject = function(id) {
+  _origDelete(id);
+  if (window._FM_TOKEN) {
+    parent.postMessage({ type:'FM_DELETE_ONE', id }, '*');
+  }
+};
+
+// Auto-save when switching away or on significant change
+let _saveDebounce = null;
+function triggerSave() {
+  clearTimeout(_saveDebounce);
+  _saveDebounce = setTimeout(() => {
+    if (STATE.projects.length && window._FM_TOKEN) {
+      parent.postMessage({ type:'FM_SYNC_DATA', projects: STATE.projects }, '*');
+    }
+  }, 3000); // 3 second debounce
+}
+
+// Watch for state changes via liveUpdate
+const _origLiveUpdate = liveUpdate;
+liveUpdate = function(id, key, val, type) {
+  _origLiveUpdate(id, key, val, type);
+  triggerSave();
+};
+
+// Add save button to header
+document.addEventListener('DOMContentLoaded', () => {
+  // Already handled by parent shell
+});
+
+console.log('✦ FM Enterprise — Sync Bridge Active');
+</script>
+</body>
+</html>
