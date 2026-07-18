@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FM Enterprise — منصة النمذجة المالية المؤسسية</title>
+<title>FM Enterprise v3 — منصة النمذجة المالية المؤسسية</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 
@@ -201,33 +201,49 @@ function computeStatements(p, usali, annDebt, cs) {
   const q_rate     = (p.sofr + p.spread) / 100 / 4;
   const draw_pct   = p.drawdown_pct / 100;
 
-  // Build construction-period balance sheet snapshots (dynamic)
+  // Build construction-period balance-sheet snapshots.
+  // WIP must always equal debt + capitalized IDC + paid-in equity.
   const const_yrs  = Math.max(1, Math.min(5, p.construction_yrs || 2));
   const total_qtrs = const_yrs * 4;
   let debt_drawn=0, idc_cap=0;
   const qtrs = [];
   for (let q=0; q<total_qtrs; q++) {
-    const drawn = cs.debt * draw_pct;
+    const remaining = Math.max(0, cs.debt - debt_drawn);
+    const scheduled = cs.debt * draw_pct;
+    const drawn = q === total_qtrs-1 ? remaining : Math.min(scheduled, remaining);
     const avg   = q===0 ? drawn/2 : debt_drawn + drawn/2;
     debt_drawn += drawn;
     idc_cap    += avg * q_rate;
-    qtrs.push({debt_drawn, idc_cap, wip: debt_drawn+idc_cap});
+    qtrs.push({debt_drawn, idc_cap});
   }
+
   const bs_pre = [];
   bs_pre.push({yr:p.opening-const_yrs-1, label:'رصيد افتتاحي', wip:0, debt_drawn:0, idc:0, equity_paid:0});
   for (let cy=0; cy<const_yrs; cy++) {
     const q_end = Math.min((cy+1)*4-1, qtrs.length-1);
     const snap  = qtrs[q_end];
     const eq_pct= cy < const_yrs-1 ? (cy+1)/const_yrs*0.8 : 1.0;
+    const equity_paid = cs.equity*eq_pct;
+    const funded_wip = snap.debt_drawn + snap.idc_cap + equity_paid;
     bs_pre.push({
       yr: p.opening-const_yrs+cy,
       label: cy===const_yrs-1?'COD (نهاية الإنشاء)':'نهاية سنة إنشاء '+(cy+1),
-      wip: snap.wip, debt_drawn: snap.debt_drawn, idc: snap.idc_cap, equity_paid: cs.equity*eq_pct
+      wip: funded_wip,
+      debt_drawn: snap.debt_drawn,
+      idc: snap.idc_cap,
+      equity_paid
     });
   }
 
   const stmts = [];
-  let cum_ni=0, cum_cash=0;
+  let cum_ni=0, owner_cap_balance=0, owner_current_balance=0;
+  const ownerFunding = p.owner_funding || {};
+  const ownerCapitalFlows = Array.from({length:p.years}, (_,i) => Math.max(0, +((ownerFunding.capital||[])[i]) || 0));
+  const ownerCurrentFlows = Array.from({length:p.years}, (_,i) => Math.max(0, +((ownerFunding.current_account||[])[i]) || 0));
+  let prev = {
+    recv:0, oca:0, onca:0, pay:0, accr:0, ocl:0, oncl:0, oeq:0,
+    ltd:cs.debt, cash_net:0
+  };
 
   for (let i=0; i<p.years; i++) {
     const u = usali[i];
@@ -238,7 +254,7 @@ function computeStatements(p, usali, annDebt, cs) {
     const ga_fixed_m      = (p.ga_fixed||0)/1000;
     const ga_var_m        = u.tot_rev*(p.ga_pct||0)/100;
     const ga_total        = ga_fixed_m+ga_var_m;
-    const other_exp_total = (p.other_exp||[]).reduce((s,e)=>s+(e.vals&&e.vals[i]!=null?+e.vals[i]:0),0);
+    const other_exp_total = (p.other_exp||[]).reduce((sum,e)=>sum+(e.vals&&e.vals[i]!=null?+e.vals[i]:0),0);
     const ebit  = hotel_noi-dep-ga_total-other_exp_total;
     const interest=d.interest;
     const ebt   = ebit-interest;
@@ -246,30 +262,56 @@ function computeStatements(p, usali, annDebt, cs) {
     const ni    = ebt-tax;
     cum_ni     += ni;
 
-    const cfo   = ni+dep;
-    const cff   = -(interest+d.principal);
-    const net_cf= cfo+cff;
-    cum_cash   += net_cf;
-    const cash  = Math.max(0,cum_cash);
-
-    const nfa   = cs.tot-dep_annual*(i+1);
+    const nfa   = Math.max(0, cs.tot-dep_annual*(i+1));
     const recv  = u.tot_rev*0.05;
-    // Include user-defined OC items for accurate BS check
     const _bo   = p.bs_opening||{};
-    const _ocs  = (items) => (items||[]).reduce((s,it)=>s+(it.vals&&it.vals[i]!=null?+it.vals[i]:0),0);
+    const _ocs  = (items) => (items||[]).reduce((sum,it)=>sum+(it.vals&&it.vals[i]!=null?+it.vals[i]:0),0);
     const _oca  = _ocs(_bo.oc_ca_items);
     const _onca = _ocs(_bo.oc_nca_items);
     const _ocl  = _ocs(_bo.oc_cl_items);
     const _oncl = _ocs(_bo.oc_ncl_items);
     const _oeq  = _ocs(_bo.oc_eq_items);
-    const tot_a = nfa + _onca + cash + recv + _oca;
+
     const ltd   = d.closing;
     const pay   = u.tot_rev*0.03;
     const accr  = u.tot_rev*0.02;
     const s_cap = cs.equity;
-    const tot_eq= s_cap + cum_ni + _oeq;
-    const tot_le= ltd + _oncl + pay + accr + _ocl + tot_eq;
-    const bs_chk= Math.round((tot_a-tot_le)*100)/100;
+    const owner_cap_flow = ownerCapitalFlows[i];
+    const owner_current_flow = ownerCurrentFlows[i];
+
+    // Funding requirement before this year's manual owner contribution.
+    // Prior-year owner funding remains on the balance sheet as cumulative balances.
+    const assets_before_liquidity = nfa + _onca + recv + _oca;
+    const tot_eq_before_owner = s_cap + cum_ni + _oeq + owner_cap_balance;
+    const le_before_owner = ltd + _oncl + pay + accr + _ocl + owner_current_balance + tot_eq_before_owner;
+    const cash_net_before_owner = le_before_owner - assets_before_liquidity;
+    const owner_funding_required = Math.max(0, -cash_net_before_owner);
+
+    owner_cap_balance += owner_cap_flow;
+    owner_current_balance += owner_current_flow;
+
+    const tot_eq = s_cap + cum_ni + _oeq + owner_cap_balance;
+
+    // Positive net liquidity is cash; any uncovered negative balance remains as overdraft.
+    const le_before_overdraft = ltd + _oncl + pay + accr + _ocl + owner_current_balance + tot_eq;
+    const cash_net  = le_before_overdraft - assets_before_liquidity;
+    const cash      = Math.max(0, cash_net);
+    const overdraft = Math.max(0, -cash_net);
+    const tot_a = assets_before_liquidity + cash;
+    const tot_le= le_before_overdraft + overdraft;
+    const bs_chk= Math.round((tot_a-tot_le)*1000000)/1000000;
+
+    // Indirect cash flow, fully reconciled to the balance sheet.
+    // Interest is reclassified to financing: add back in CFO, deduct in CFF.
+    const d_recv = recv-prev.recv, d_oca=_oca-prev.oca, d_onca=_onca-prev.onca;
+    const d_pay  = pay-prev.pay, d_accr=accr-prev.accr, d_ocl=_ocl-prev.ocl;
+    const d_oncl = _oncl-prev.oncl, d_oeq=_oeq-prev.oeq, d_ltd=ltd-prev.ltd;
+    const cfo = ni + dep + interest - d_recv - d_oca + d_pay + d_accr + d_ocl;
+    const cfi = -d_onca;
+    const cff = -interest + d_ltd + d_oncl + d_oeq + owner_cap_flow + owner_current_flow;
+    const net_cf = cfo+cfi+cff;
+    const cum_cash = prev.cash_net + net_cf;
+    const cf_chk = Math.round((cum_cash-cash_net)*1000000)/1000000;
     const dscr  = d.total_ds>0?hotel_noi/d.total_ds:null;
 
     stmts.push({
@@ -277,15 +319,18 @@ function computeStatements(p, usali, annDebt, cs) {
       hotel_noi,dep,ga_total,ga_fixed_m,ga_var_m,other_exp_total,
       ebit,interest,ebt,tax,ni,
       tot_rev:u.tot_rev,ebitda:u.ebitda,reserve:u.reserve,
-      cfo,cff,net_cf,cum_cash,cash,
+      cfo,cfi,cff,net_cf,cum_cash,cash_net,cash,overdraft,cf_chk,
+      owner_funding_required,owner_cap_flow,owner_current_flow,
+      owner_cap_balance,owner_current_balance,
       nfa,recv,tot_a,ltd,pay,accr,
       s_cap,cum_ni,tot_eq,tot_le,bs_chk,
       dscr,ltv:cs.debt>0?ltd/cs.tot:0,is_grace:d.is_grace
     });
+
+    prev = {recv,oca:_oca,onca:_onca,pay,accr,ocl:_ocl,oncl:_oncl,oeq:_oeq,ltd,cash_net};
   }
   return {stmts, bs_pre, dep_annual, bs_yr_start: p.opening-const_yrs-1};
 }
-
 
 function getProjectComputed(p) {
   const cs    = computeCapitalStructure(p);
@@ -352,6 +397,11 @@ function createProject() {
     ga_fixed:   200,    // G&A fixed ($K/year)
     ga_pct:     0,      // G&A variable (% of revenue)
     other_exp:  [],     // [{label, vals:[10 annual $M values]}]
+    // Annual owner funding cash movements ($M). Positive values are injections.
+    owner_funding: {
+      capital: Array(+document.getElementById('np-years').value || 10).fill(0),
+      current_account: Array(+document.getElementById('np-years').value || 10).fill(0),
+    },
     // Opening Balance Sheet (Owning Company)
     bs_opening: {
       // Assets
@@ -484,6 +534,8 @@ function renderContent() {
       <strong>خطأ في التحميل:</strong> ${err.message}<br>
       <small>${err.stack ? err.stack.split('\n')[1] : ''}</small>
     </div>`;
+  } finally {
+    scheduleLanguageApply();
   }
 }
 
@@ -1132,10 +1184,13 @@ function renderStatements(p, c) {
   const pre_WIP  = bp.map(b=>b.wip);
   const pre_debt = bp.map(b=>b.debt_drawn+b.idc);
   const pre_eq   = bp.map(b=>b.equity_paid);
-  const pre_chk  = bp.map(b=>Math.round((b.wip-(b.debt_drawn+b.idc)-b.equity_paid)*100)/100);
+  const pre_chk  = bp.map(b=>Math.round((b.wip-(b.debt_drawn+b.idc)-b.equity_paid)*1000000)/1000000);
 
   const oper_nfa  = st.map(s=>s.nfa);
   const oper_cash = st.map(s=>s.cash);
+  const oper_overdraft = st.map(s=>s.overdraft||0);
+  const oper_owner_current = st.map(s=>s.owner_current_balance||0);
+  const oper_owner_cap = st.map(s=>s.owner_cap_balance||0);
   const oper_recv = st.map(s=>s.recv);
   const oper_ca   = st.map((s,i)=>s.cash+s.recv+oc_sum(bo.oc_ca_items,i));
   const oper_nca  = st.map((s,i)=>s.nfa+oc_sum(bo.oc_nca_items,i));
@@ -1143,16 +1198,16 @@ function renderStatements(p, c) {
 
   const oper_ltd  = st.map(s=>s.ltd);
   const oper_ncl  = st.map((s,i)=>s.ltd+oc_sum(bo.oc_ncl_items,i));
-  const oper_cl   = st.map((s,i)=>s.pay+s.accr+oc_sum(bo.oc_cl_items,i));
+  const oper_cl   = st.map((s,i)=>s.pay+s.accr+(s.overdraft||0)+(s.owner_current_balance||0)+oc_sum(bo.oc_cl_items,i));
   const oper_tl   = st.map((_,i)=>oper_ncl[i]+oper_cl[i]);
 
   const oper_scap = st.map(s=>s.s_cap);
   const oper_ret  = st.map(s=>s.cum_ni);
   const oper_eqoc = st.map((_,i)=>oc_sum(bo.oc_eq_items,i));
-  const oper_teq  = st.map((_,i)=>oper_scap[i]+oper_ret[i]+oper_eqoc[i]);
+  const oper_teq  = st.map(s=>s.tot_eq);
   const oper_tle  = st.map((_,i)=>oper_tl[i]+oper_teq[i]);
-  const oper_chk  = st.map((_,i)=>Math.round((oper_ta[i]-oper_tle[i])*100)/100);
-  const all_ok    = oper_chk.every(v=>Math.abs(v)<0.02);
+  const oper_chk  = st.map((_,i)=>Math.round((oper_ta[i]-oper_tle[i])*1000000)/1000000);
+  const all_ok    = [...pre_chk,...oper_chk].every(v=>Math.abs(v)<0.0001);
 
   // Pre-op total assets (rough)
   const pre_ta   = bp.map((_,i)=>bp[i].wip);
@@ -1172,12 +1227,63 @@ function renderStatements(p, c) {
 
   // ── CF arrays ───────────────────────────────────────────────────
   const cf_cfo  = st.map(s=>s.cfo);
-  const cf_cff  = st.map((s,i)=>-(s.interest+(i<c.annD.length?c.annD[i].principal:0)));
+  const cf_cfi  = st.map(s=>s.cfi||0);
+  const cf_cff  = st.map(s=>s.cff);
+  const owner_required = st.map(s=>s.owner_funding_required||0);
+  const owner_cap_flow = st.map(s=>s.owner_cap_flow||0);
+  const owner_current_flow = st.map(s=>s.owner_current_flow||0);
+  const owner_cap_balance = st.map(s=>s.owner_cap_balance||0);
+  const owner_current_balance = st.map(s=>s.owner_current_balance||0);
   const cf_net  = st.map(s=>s.net_cf);
-  const cf_open = st.map((_,i)=>i===0?0:st[i-1].cash);
-  const cf_close= st.map(s=>s.cash);
+  const cf_open = st.map((_,i)=>i===0?0:st[i-1].cash_net);
+  const cf_close= st.map(s=>s.cash_net);
 
   document.getElementById('main-content').innerHTML = `
+
+  <!-- Owner Funding & Liquidity -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">💵 تمويل المالك والسيولة — إدخال سنوي ($M)</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-gold" style="font-size:10.5px" onclick="autoFillOwnerFunding('${p.id}','capital')">تغطية العجز كرأس مال</button>
+        <button class="btn btn-outline" style="font-size:10.5px" onclick="autoFillOwnerFunding('${p.id}','current_account')">تغطية العجز كحساب جاري</button>
+        <button class="btn btn-danger" style="font-size:10.5px" onclick="clearOwnerFunding('${p.id}')">مسح تمويل المالك</button>
+      </div>
+    </div>
+    <div style="padding:10px 16px;background:var(--blue-lt);font-size:11px;line-height:1.8;color:var(--slate)">
+      أدخل التمويل النقدي الفعلي لكل سنة. رأس المال الإضافي يظهر ضمن حقوق الملكية، والحساب الجاري الدائن يظهر ضمن الالتزامات المتداولة. أي عجز غير مغطى فقط سيظل كسحب على المكشوف.
+    </div>
+    <div style="overflow-x:auto"><table class="fm-table">
+      <thead><tr><th style="text-align:right;min-width:230px">البند</th>
+        ${YRS.map(y=>`<th>${y}</th>`).join('')}<th style="background:var(--navy2)">الإجمالي / الرصيد النهائي</th></tr></thead>
+      <tbody>
+        <tr style="background:var(--amber-lt)"><td style="font-weight:800;color:var(--amber)">التمويل المطلوب قبل مساهمة السنة</td>
+          ${owner_required.map(v=>`<td style="font-weight:700;color:${v>0.0001?'var(--amber)':'var(--green)'}">${v>0.0001?fM(v):'✓ 0'}</td>`).join('')}
+          <td style="font-weight:800;color:var(--amber)">${fM(sum(owner_required))}</td></tr>
+        <tr><td style="font-weight:700;color:var(--green)">رأس مال إضافي — حركة نقدية</td>
+          ${YRS.map((yr,yi)=>`<td><input type="number" min="0" step="0.1" value="${owner_cap_flow[yi]}"
+            style="width:82px;padding:4px 7px;text-align:center;direction:ltr;border:1.5px solid var(--border);border-radius:6px;color:var(--green);font-weight:700"
+            onchange="updateOwnerFunding('${p.id}','capital',${yi},this.value)"></td>`).join('')}
+          <td style="font-weight:800;color:var(--green)">${fM(sum(owner_cap_flow))}</td></tr>
+        <tr><td style="font-weight:700;color:var(--blue)">حساب جاري دائن للمالك — حركة نقدية</td>
+          ${YRS.map((yr,yi)=>`<td><input type="number" min="0" step="0.1" value="${owner_current_flow[yi]}"
+            style="width:82px;padding:4px 7px;text-align:center;direction:ltr;border:1.5px solid var(--border);border-radius:6px;color:var(--blue);font-weight:700"
+            onchange="updateOwnerFunding('${p.id}','current_account',${yi},this.value)"></td>`).join('')}
+          <td style="font-weight:800;color:var(--blue)">${fM(sum(owner_current_flow))}</td></tr>
+        <tr style="background:var(--green-lt)"><td style="font-weight:800;color:var(--green)">رصيد رأس المال الإضافي التراكمي</td>
+          ${owner_cap_balance.map(v=>`<td style="font-weight:700;color:var(--green)">${fM(v)}</td>`).join('')}
+          <td style="font-weight:800;color:var(--green)">${fM(owner_cap_balance[N-1]||0)}</td></tr>
+        <tr style="background:var(--blue-lt)"><td style="font-weight:800;color:var(--blue)">رصيد الحساب الجاري الدائن التراكمي</td>
+          ${owner_current_balance.map(v=>`<td style="font-weight:700;color:var(--blue)">${fM(v)}</td>`).join('')}
+          <td style="font-weight:800;color:var(--blue)">${fM(owner_current_balance[N-1]||0)}</td></tr>
+        <tr><td style="font-weight:800">النقدية الختامية</td>
+          ${oper_cash.map(v=>`<td class="pos">${fM(v)}</td>`).join('')}<td class="pos">${fM(oper_cash[N-1]||0)}</td></tr>
+        <tr style="background:${oper_overdraft.some(v=>v>0.0001)?'var(--red-lt)':'var(--green-lt)'}"><td style="font-weight:800;color:${oper_overdraft.some(v=>v>0.0001)?'var(--red)':'var(--green)'}">العجز المتبقي / السحب على المكشوف</td>
+          ${oper_overdraft.map(v=>`<td style="font-weight:800;color:${v>0.0001?'var(--red)':'var(--green)'}">${v>0.0001?fM(v):'✓ 0'}</td>`).join('')}
+          <td style="font-weight:800;color:${oper_overdraft.some(v=>v>0.0001)?'var(--red)':'var(--green)'}">${oper_overdraft.some(v=>v>0.0001)?fM(Math.max(...oper_overdraft)):'✓ ممول بالكامل'}</td></tr>
+      </tbody>
+    </table></div>
+  </div>
 
   <!-- Timeline bar -->
   <div style="background:var(--gold-pale);border:1px solid var(--gold);border-radius:var(--radius-lg);
@@ -1283,6 +1389,8 @@ function renderStatements(p, c) {
 
     ${SEC_ALL('ثالثاً: الالتزامات المتداولة')}
     ${BS_R('الذمم الدائنة (3%)',bp.map(()=>0),st.map(s=>s.pay),fM,'neg',false,1)}
+    ${BS_R('حساب جاري دائن للمالك',bp.map(()=>0),oper_owner_current,fM,'neg',false,1)}
+    ${BS_R('عجز تمويلي متبقي / سحب على المكشوف',bp.map(()=>0),oper_overdraft,fM,'neg',false,1)}
     ${BS_R('مستحقات (2%)',bp.map(()=>0),st.map(s=>s.accr),fM,'neg',false,1)}
     ${(bo.oc_cl_items||[]).map(it=>BS_R(it.label,
       bp.map(()=>it.vals&&it.vals[0]?+it.vals[0]:0),
@@ -1301,6 +1409,7 @@ function renderStatements(p, c) {
 
     ${SEC_ALL('خامساً: حقوق الملكية')}
     ${BS_R('رأس المال المدفوع (يُسدَّد خلال الإنشاء)',pre_eq,oper_scap,fM,'pos',false,1)}
+    ${BS_R('رأس مال إضافي من المالك',bp.map(()=>0),oper_owner_cap,fM,'pos',false,1)}
     ${BS_R('الأرباح المحتجزة التراكمية',bp.map(()=>0),oper_ret,fM,'',false,1)}
     ${(bo.oc_eq_items||[]).map(it=>BS_R(it.label,
       bp.map(()=>it.vals&&it.vals[0]?+it.vals[0]:0),
@@ -1331,22 +1440,26 @@ function renderStatements(p, c) {
       <tr style="background:var(--blue-lt)"><td style="font-weight:800;color:var(--blue)">صافي التدفقات التشغيلية</td>
         ${cf_cfo.map(v=>`<td style="font-weight:800;color:${v>=0?'var(--blue)':'var(--red)'}">${fM(v)}</td>`).join('')}
         <td style="font-weight:800;color:var(--blue)">${fM(sum(cf_cfo))}</td></tr>
-      ${SEC_OP('ب) الأنشطة التمويلية')}
+      ${SEC_OP('ب) الأنشطة الاستثمارية')}
+      ${IS_R('صافي التدفقات الاستثمارية',cf_cfi,fM,'',false,1)}
+      ${SEC_OP('ج) الأنشطة التمويلية')}
       ${IS_R('(-) فوائد مدفوعة',is_int,fM,'neg',false,1)}
-      ${IS_R('(-) سداد أصل القرض',st.map((_,i)=>i<c.annD.length?-c.annD[i].principal:0),fM,'neg',false,1)}
+      ${IS_R('صافي حركة القروض والتمويل الآخر',cf_cff.map((v,i)=>v+st[i].interest-owner_cap_flow[i]-owner_current_flow[i]),fM,'',false,1)}
+      ${IS_R('(+) تمويل المالك — رأس مال إضافي',owner_cap_flow,fM,'pos',false,1)}
+      ${IS_R('(+) تمويل المالك — حساب جاري دائن',owner_current_flow,fM,'pos',false,1)}
       <tr style="background:var(--off-white)"><td style="font-weight:700">صافي التدفقات التمويلية</td>
         ${cf_cff.map(v=>`<td style="font-weight:700;color:${v>=0?'var(--green)':'var(--red)'}">${fM(v)}</td>`).join('')}
         <td style="font-weight:700">${fM(sum(cf_cff))}</td></tr>
-      ${IS_R('صافي التغير في النقدية',cf_net,fM,'',true)}
-      ${IS_R('(+) الرصيد الافتتاحي',cf_open,fM)}
+      ${IS_R('صافي التغير في النقدية / السحب على المكشوف',cf_net,fM,'',true)}
+      ${IS_R('(+) صافي الرصيد الافتتاحي',cf_open,fM)}
       <tr style="background:var(--navy)">
-        <td style="font-weight:800;color:white;font-size:13px">الرصيد الختامي للنقدية</td>
+        <td style="font-weight:800;color:white;font-size:13px">صافي النقدية الختامية / (السحب على المكشوف)</td>
         ${cf_close.map(v=>`<td style="font-weight:800;font-size:13px;color:${v>=0?'#86EFAC':'#FCA5A5'}">${fM(v)}</td>`).join('')}
         <td style="color:white">—</td></tr>
       <tr style="background:var(--gold-pale)">
         <td style="font-size:11px;color:var(--amber);font-weight:700">✦ مطابقة مع الميزانية</td>
-        ${cf_close.map((v,i)=>`<td style="font-size:11px;font-weight:700;color:${Math.abs(v-st[i].cash)<0.01?'var(--green)':'var(--red)'}">
-          ${Math.abs(v-st[i].cash)<0.01?'✓ مطابق':fM(v-st[i].cash)}</td>`).join('')}
+        ${cf_close.map((v,i)=>`<td style="font-size:11px;font-weight:700;color:${Math.abs(v-st[i].cash_net)<0.0001?'var(--green)':'var(--red)'}">
+          ${Math.abs(v-st[i].cash_net)<0.0001?'✓ مطابق':fM(v-st[i].cash_net)}</td>`).join('')}
         <td>—</td></tr>
     </tbody></table></div>
   </div>`;
@@ -1769,6 +1882,7 @@ function showAudit() {
     ${chk('حصة الملاك بين 5% و 95%', p.equity_pct>=5&&p.equity_pct<=95, fP(p.equity_pct/100), '5%–95%')}`;
 
   document.getElementById('audit-modal').classList.add('open');
+  scheduleLanguageApply();
 }
 
 
@@ -1776,6 +1890,46 @@ function showAudit() {
 function updateField(id, key, val) {
   const p = STATE.projects.find(pr => pr.id === id);
   if (p) p[key] = val;
+}
+
+function ensureOwnerFunding(p) {
+  if (!p.owner_funding) p.owner_funding = {};
+  if (!Array.isArray(p.owner_funding.capital)) p.owner_funding.capital = [];
+  if (!Array.isArray(p.owner_funding.current_account)) p.owner_funding.current_account = [];
+  while (p.owner_funding.capital.length < p.years) p.owner_funding.capital.push(0);
+  while (p.owner_funding.current_account.length < p.years) p.owner_funding.current_account.push(0);
+}
+
+function updateOwnerFunding(id, type, yr_idx, val) {
+  const p = STATE.projects.find(pr => pr.id === id);
+  if (!p || !['capital','current_account'].includes(type)) return;
+  ensureOwnerFunding(p);
+  p.owner_funding[type][yr_idx] = Math.max(0, +val || 0);
+  renderContent();
+}
+
+function clearOwnerFunding(id) {
+  const p = STATE.projects.find(pr => pr.id === id);
+  if (!p) return;
+  p.owner_funding = { capital:Array(p.years).fill(0), current_account:Array(p.years).fill(0) };
+  renderContent();
+  showToast('✓ تم مسح تمويل المالك');
+}
+
+function autoFillOwnerFunding(id, type) {
+  const p = STATE.projects.find(pr => pr.id === id);
+  if (!p || !['capital','current_account'].includes(type)) return;
+  ensureOwnerFunding(p);
+  for (let i=0; i<p.years; i++) {
+    const c = getProjectComputed(p);
+    const gap = c.stmts[i] ? (c.stmts[i].overdraft || 0) : 0;
+    if (gap > 0.000001) {
+      const topup = Math.ceil(gap * 100) / 100;
+      p.owner_funding[type][i] = +((p.owner_funding[type][i] || 0) + topup).toFixed(2);
+    }
+  }
+  renderContent();
+  showToast(type==='capital' ? '✓ تمت تغطية العجز كرأس مال إضافي' : '✓ تمت تغطية العجز كحساب جاري دائن');
 }
 
 function addOtherExp(id) {
@@ -1861,6 +2015,7 @@ function openBSEditor(id) {
     ${catHTML('oc_eq_items',  '✦ حقوق ملكية إضافية (احتياطيات، علاوة إصدار)')}
   `;
   document.getElementById('audit-modal').classList.add('open');
+  scheduleLanguageApply();
 }
 
 function addBSItem(id, catKey) {
@@ -2684,11 +2839,14 @@ function exportExcel() {
     ['--- Current Liabilities ---', ...Array(N+1).fill('')],
     ['Trade Payables (3% of Rev)', ...c.stmts.map(s=>s.pay), ''],
     ['Accruals (2% of Rev)', ...c.stmts.map(s=>s.accr), ''],
-    ['TOTAL CURRENT LIABILITIES', ...c.stmts.map(s=>s.pay+s.accr), ''],
-    ['TOTAL LIABILITIES', ...c.stmts.map(s=>s.ltd+s.pay+s.accr), ''],
+    ['Owner Current Account — Credit', ...c.stmts.map(s=>s.owner_current_balance||0), 'Cumulative owner financing'],
+    ['Residual Bank Overdraft / Funding Deficit', ...c.stmts.map(s=>s.overdraft||0), 'Only uncovered deficit'],
+    ['TOTAL CURRENT LIABILITIES', ...c.stmts.map(s=>s.pay+s.accr+(s.owner_current_balance||0)+(s.overdraft||0)), ''],
+    ['TOTAL LIABILITIES', ...c.stmts.map(s=>s.tot_le-s.tot_eq), ''],
     ['', ...Array(N+1).fill('')],
     ['=== EQUITY ===', ...Array(N+1).fill('')],
     ['Share Capital ('+p.equity_pct+'% of Total Investment)', ...c.stmts.map(s=>s.s_cap), ''],
+    ['Additional Owner Capital (Cumulative)', ...c.stmts.map(s=>s.owner_cap_balance||0), 'Manual annual cash injections'],
     ['Retained Earnings (Cumulative)', ...c.stmts.map(s=>s.cum_ni), 'From IS'],
     ['TOTAL EQUITY', ...c.stmts.map(s=>s.tot_eq), ''],
     ['TOTAL LIABILITIES & EQUITY', ...c.stmts.map(s=>s.tot_le), ''],
@@ -2709,17 +2867,19 @@ function exportExcel() {
     ['NET CASH FROM OPERATIONS', ...c.stmts.map(s=>s.cfo), c.stmts.reduce((a,s)=>a+s.cfo,0)],
     ['', ...Array(N+1).fill('')],
     ['=== B. INVESTING ACTIVITIES ===', ...Array(N+1).fill('')],
-    ['(-) Capex / FF&E Reserve Spending', ...c.stmts.map(()=>0), 0],
-    ['NET CASH FROM INVESTING', ...c.stmts.map(()=>0), 0],
+    ['Net Movement in Long-Term Assets', ...c.stmts.map(s=>s.cfi), c.stmts.reduce((a,s)=>a+s.cfi,0)],
+    ['NET CASH FROM INVESTING', ...c.stmts.map(s=>s.cfi), c.stmts.reduce((a,s)=>a+s.cfi,0)],
     ['', ...Array(N+1).fill('')],
     ['=== C. FINANCING ACTIVITIES ===', ...Array(N+1).fill('')],
-    ['(-) Interest Paid', ...c.stmts.map(s=>-s.interest), -c.stmts.reduce((a,s)=>a+s.d_int,0)],
+    ['(-) Interest Paid', ...c.stmts.map(s=>-s.interest), -c.stmts.reduce((a,s)=>a+s.interest,0)],
     ['(-) Principal Repayment', ...c.annD.map(a=>-a.principal), -c.annD.reduce((a,d)=>a+d.principal,0)],
+    ['Owner Funding — Additional Capital', ...c.stmts.map(s=>s.owner_cap_flow||0), c.stmts.reduce((a,s)=>a+(s.owner_cap_flow||0),0)],
+    ['Owner Funding — Current Account Credit', ...c.stmts.map(s=>s.owner_current_flow||0), c.stmts.reduce((a,s)=>a+(s.owner_current_flow||0),0)],
     ['NET CASH FROM FINANCING', ...c.stmts.map(s=>s.cff), null],
     ['', ...Array(N+1).fill('')],
     ['NET INCREASE / (DECREASE) IN CASH', ...c.stmts.map(s=>s.net_cf), null],
-    ['Opening Cash Balance', ...c.stmts.map((_,i)=>i===0?0:c.stmts[i-1].cash), null],
-    ['CLOSING CASH BALANCE', ...c.stmts.map(s=>s.cash), null],
+    ['Opening Net Cash / (Overdraft)', ...c.stmts.map((_,i)=>i===0?0:c.stmts[i-1].cash_net), null],
+    ['CLOSING NET CASH / (OVERDRAFT)', ...c.stmts.map(s=>s.cash_net), null],
     ['', ...Array(N+1).fill('')],
     ['Reconciliation: Closing = BS Cash', ...c.stmts.map(s=>'✓ Match'), null],
     ['DSCR', ...c.annD.map((a,i)=>a.total_ds>0&&i<c.usali.length?c.usali[i].noi/a.total_ds:null), null],
@@ -2742,7 +2902,21 @@ function exportExcel() {
   ];
   XLSX.utils.book_append_sheet(wb_out, XLSX.utils.aoa_to_sheet(bk_data), 'Banking_Module');
 
-  // ── Sheet 8: Inputs ─────────────────────────────────────────────
+  // ── Sheet 8: Owner Funding ───────────────────────────────────────
+  const owner_funding_data = [
+    ['Owner Funding & Liquidity ($M)', ...YRS, 'Total / Closing'],
+    ['Funding Required Before Current-Year Contribution', ...c.stmts.map(s=>s.owner_funding_required||0), c.stmts.reduce((a,s)=>a+(s.owner_funding_required||0),0)],
+    ['Additional Owner Capital — Annual Cash Movement', ...c.stmts.map(s=>s.owner_cap_flow||0), c.stmts.reduce((a,s)=>a+(s.owner_cap_flow||0),0)],
+    ['Owner Current Account Credit — Annual Cash Movement', ...c.stmts.map(s=>s.owner_current_flow||0), c.stmts.reduce((a,s)=>a+(s.owner_current_flow||0),0)],
+    ['Additional Owner Capital — Closing Balance', ...c.stmts.map(s=>s.owner_cap_balance||0), c.stmts[c.stmts.length-1].owner_cap_balance||0],
+    ['Owner Current Account Credit — Closing Balance', ...c.stmts.map(s=>s.owner_current_balance||0), c.stmts[c.stmts.length-1].owner_current_balance||0],
+    ['Closing Cash', ...c.stmts.map(s=>s.cash||0), c.stmts[c.stmts.length-1].cash||0],
+    ['Residual Overdraft', ...c.stmts.map(s=>s.overdraft||0), Math.max(...c.stmts.map(s=>s.overdraft||0))],
+  ];
+  XLSX.utils.book_append_sheet(wb_out, XLSX.utils.aoa_to_sheet(owner_funding_data), 'Owner_Funding');
+
+  // ── Sheet 9: Inputs ─────────────────────────────────────────────
+
   const inp_data = [
     ['FM Enterprise — Model Inputs', '', ''],
     [p.name, '', ''],
@@ -2811,19 +2985,197 @@ function closeModal(id) {
 
 function showToast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
+  t.textContent = STATE.lang==='en' ? translateTextToEnglish(msg) : msg;
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ─── LANGUAGE SYSTEM ─────────────────────────────────────────────
+const I18N_PAIRS = [
+  ['تمويل المالك والسيولة','Owner Funding & Liquidity'],
+  ['تغطية العجز كرأس مال','Fund Deficit as Capital'],
+  ['تغطية العجز كحساب جاري','Fund Deficit as Current Account'],
+  ['مسح تمويل المالك','Clear Owner Funding'],
+  ['التمويل المطلوب قبل مساهمة السنة','Funding Required Before Current-Year Contribution'],
+  ['رأس مال إضافي — حركة نقدية','Additional Capital — Cash Movement'],
+  ['حساب جاري دائن للمالك — حركة نقدية','Owner Current Account Credit — Cash Movement'],
+  ['رصيد رأس المال الإضافي التراكمي','Cumulative Additional Capital Balance'],
+  ['رصيد الحساب الجاري الدائن التراكمي','Cumulative Owner Current Account Credit'],
+  ['رأس مال إضافي من المالك','Additional Owner Capital'],
+  ['حساب جاري دائن للمالك','Owner Current Account Credit'],
+  ['عجز تمويلي متبقي / سحب على المكشوف','Residual Funding Deficit / Overdraft'],
+  ['العجز المتبقي / السحب على المكشوف','Residual Deficit / Overdraft'],
+  ['النقدية الختامية','Closing Cash'],
+  ['ممول بالكامل','Fully Funded'],
+  ['صافي حركة القروض والتمويل الآخر','Net Movement in Loans & Other Financing'],
+  ['تمويل المالك — رأس مال إضافي','Owner Funding — Additional Capital'],
+  ['تمويل المالك — حساب جاري دائن','Owner Funding — Current Account Credit'],
+  ['رصيد افتتاحي','Opening Balance'], ['نهاية الإنشاء','End of Construction'], ['نهاية سنة إنشاء','End of Construction Year'],
+  ['الميزانية متزنة (يجب = 0)','Balance Sheet is Balanced (must equal 0)'], ['صفر في كل السنوات','zero in all years'],
+  ['كل السنوات','all years'], ['القرض يُسدَّد بالكامل','Loan is Fully Repaid'], ['عدد الغرف > 0','Number of Keys > 0'],
+  ['الإيرادات تنمو','Revenue is Growing'], ['حصة الملاك بين','Owner Equity Between'],
+  ['خط زمني الميزانية','Balance Sheet Timeline'], ['تعديل بنود الميزانية','Edit Balance Sheet Items'],
+  ['إيرادات الفندق (من USALI)','Hotel Revenue (from USALI)'], ['إيرادات الفندق','Hotel Revenue'],
+  ['مصروفات الشركة المالكة','Owner Company Expenses'], ['جميع المصروفات التشغيلية','all operating expenses'],
+  ['احتياطي الإحلال والتجديد','FF&E Replacement Reserve'], ['الإهلاك والاستهلاك','Depreciation & Amortization'],
+  ['مصروفات عمومية وإدارية (ثابت+متغير)','General & Administrative Expenses (fixed + variable)'],
+  ['ملخص سنوي','Annual Summary'], ['إشغال','Occupancy'], ['مستقر','Stabilized'],
+  ['التمويل','Financing'], ['الإجمالي','Total'], ['من إجمالي الاستثمار','of Total Investment'],
+  ['من الاستثمار','of Investment'], ['من سنة','from Year'], ['إلى','to'], ['إنشاء','Construction'], ['تشغيل','Operations'],
+  ['الفندق','Hotel'], ['الشركة المالكة','Owner Company'], ['بنود الميزانية','Balance Sheet Items'],
+  ['مصروفات','Expenses'], ['إيرادات','Revenue'], ['الإهلاك','Depreciation'], ['الاستهلاك','Amortization'],
+  ['FM Enterprise — منصة النمذجة المالية المؤسسية','FM Enterprise — Institutional Financial Modeling Platform'],
+  ['منصة النمذجة المالية المؤسسية','Institutional Financial Modeling Platform'],
+  ['القوائم المالية','Financial Statements'], ['قائمة دخل الشركة المالكة','Owner Company Income Statement'],
+  ['الميزانية العمومية','Balance Sheet'], ['قائمة التدفقات النقدية','Cash Flow Statement'],
+  ['فحص التوازن (يجب = صفر)','Balance Check (must equal zero)'],
+  ['إجمالي الالتزامات + حقوق الملكية','Total Liabilities + Equity'],
+  ['إجمالي الالتزامات غير المتداولة','Total Non-current Liabilities'],
+  ['إجمالي الالتزامات المتداولة','Total Current Liabilities'],
+  ['إجمالي الأصول غير المتداولة','Total Non-current Assets'],
+  ['إجمالي الأصول المتداولة','Total Current Assets'],
+  ['إجمالي حقوق الملكية','Total Equity'], ['إجمالي الالتزامات','Total Liabilities'],
+  ['إجمالي الأصول','Total Assets'], ['الأصول غير المتداولة','Non-current Assets'],
+  ['الأصول المتداولة','Current Assets'], ['الالتزامات غير المتداولة','Non-current Liabilities'],
+  ['الالتزامات المتداولة','Current Liabilities'], ['حقوق الملكية','Equity'],
+  ['صافي النقدية الختامية / (السحب على المكشوف)','Closing Net Cash / (Overdraft)'],
+  ['صافي التغير في النقدية / السحب على المكشوف','Net Change in Cash / Overdraft'],
+  ['سحب على المكشوف / عجز نقدي','Bank Overdraft / Funding Deficit'],
+  ['صافي حركة الدين والتمويل الآخر','Net Debt and Other Financing Movement'],
+  ['صافي التدفقات الاستثمارية','Net Cash from Investing'],
+  ['صافي التدفقات التمويلية','Net Cash from Financing'],
+  ['صافي التدفقات التشغيلية','Net Cash from Operations'],
+  ['الأنشطة الاستثمارية','Investing Activities'], ['الأنشطة التمويلية','Financing Activities'],
+  ['الأنشطة التشغيلية','Operating Activities'], ['مطابقة مع الميزانية','Reconciliation to Balance Sheet'],
+  ['الأرباح المحتجزة التراكمية','Cumulative Retained Earnings'],
+  ['رأس المال المدفوع (يُسدَّد خلال الإنشاء)','Paid-in Capital (funded during construction)'],
+  ['القرض البنكي (يرتفع إنشاءً ← يتناقص سداداً)','Bank Loan (drawn during construction → repaid in operation)'],
+  ['مشروعات تحت التنفيذ (خلال الإنشاء)','Construction Work in Progress'],
+  ['صافي أصول الفندق (بعد الافتتاح)','Net Hotel Fixed Assets (post-opening)'],
+  ['الذمم المدينة (5% إيرادات)','Trade Receivables (5% of revenue)'],
+  ['الذمم الدائنة (3%)','Trade Payables (3%)'], ['مستحقات (2%)','Accruals (2%)'],
+  ['النقدية (من تشغيل الفندق)','Cash from Hotel Operations'],
+  ['صافي الربح / (الخسارة)','Net Profit / (Loss)'], ['صافي الدخل التشغيلي','Net Operating Income'],
+  ['الربح التشغيلي الإجمالي','Gross Operating Profit'], ['الربح التشغيلي','Operating Profit'],
+  ['إجمالي الإيرادات','Total Revenue'], ['إجمالي المصروفات','Total Expenses'],
+  ['إجمالي الاستثمار','Total Investment'], ['تكلفة الإنشاء','Construction Cost'],
+  ['الفوائد المرسملة','Capitalized Interest'], ['حصة الملاك','Owner Equity'],
+  ['تسهيل الدين','Debt Facility'], ['هيكل التمويل','Financing Structure'],
+  ['التكلفة الاستثمارية','Capital Expenditure'], ['المدخلات','Inputs'],
+  ['جدول الدين','Debt Schedule'], ['جدول السداد','Repayment Schedule'],
+  ['تحليل الائتمان','Credit Analysis'], ['التقييم','Valuation'], ['المحفظة','Portfolio'],
+  ['المشاريع','Projects'], ['تفاصيل المشاريع','Project Details'], ['إجماليات المحفظة','Portfolio Totals'],
+  ['مشروع جديد','New Project'], ['إنشاء مشروع جديد','Create New Project'], ['إنشاء المشروع','Create Project'],
+  ['بيانات المشروع','Project Information'], ['إعدادات الإيرادات','Revenue Assumptions'],
+  ['هيكل التكاليف','Cost Structure'], ['نوع المشروع','Project Type'], ['اسم المشروع','Project Name'],
+  ['الموقع','Location'], ['المشغّل / العلامة','Operator / Brand'], ['عدد الغرف','Number of Keys'],
+  ['سنة الافتتاح','Opening Year'], ['مدة التشغيل','Operating Period'], ['مدة الإنشاء','Construction Period'],
+  ['الإشغال المستقر','Stabilized Occupancy'], ['الإشغال سنة 1','Occupancy Year 1'],
+  ['معدل نمو ADR سنوي','Annual ADR Growth'], ['متوسط السعر الصافي للغرفة / ليلة','Average net room rate per night'],
+  ['إيرادات أخرى','Other Revenue'], ['الرواتب','Payroll'], ['الإدارة والعمومية','Administration & General'],
+  ['المبيعات والتسويق','Sales & Marketing'], ['الطاقة والمرافق','Utilities'], ['الصيانة','Repairs & Maintenance'],
+  ['رسوم الإدارة','Management Fees'], ['ضريبة الدخل','Income Tax'], ['فترة السماح','Grace Period'],
+  ['مدة القرض','Loan Tenor'], ['هامش البنك','Bank Spread'], ['معدل SOFR الأساسي','Base SOFR Rate'],
+  ['تردد السداد','Repayment Frequency'], ['عملة العرض','Display Currency'],
+  ['إلغاء','Cancel'], ['إغلاق','Close'], ['حذف','Delete'], ['تعديل','Edit'], ['حفظ','Save'],
+  ['مراجعة النموذج','Model Audit'], ['حالة النموذج','Model Status'], ['مراجعة مطلوبة','Review Required'],
+  ['كل الفحوصات ناجحة','All Checks Passed'], ['متوازنة','Balanced'], ['يوجد فرق','Difference Exists'],
+  ['فرق','Difference'], ['مطابق','Matched'], ['خلفية صفراء = سنوات الإنشاء','Yellow background = construction years'],
+  ['لا يوجد مشروع نشط','No Active Project'], ['لا توجد مشاريع','No Projects'],
+  ['اختر مشروعاً من القائمة الجانبية','Select a project from the sidebar'],
+  ['أو أنشئ مشروعاً جديداً','or create a new project'],
+  ['أنشئ مشروعك الأول أو استورد نموذجاً موجوداً','Create your first project or import an existing model'],
+  ['كل المدخلات قابلة للتعديل','All inputs are editable'],
+  ['الرصيد الافتتاحي','Opening Balance'], ['الرصيد الختامي','Closing Balance'],
+  ['الرصيد النهائي','Final Balance'], ['الرصيد الختامي للنقدية','Closing Cash Balance'],
+  ['صافي الرصيد الافتتاحي','Opening Net Balance'], ['الفائدة','Interest'], ['الأصل','Principal'],
+  ['إجمالي السداد','Total Debt Service'], ['إجمالي الدين','Total Debt'],
+  ['متوسط هامش','Average Margin'], ['هامش','Margin'], ['إجمالي','Total'], ['متوسط','Average'],
+  ['سنوات التشغيل','Operating Years'], ['سنوات الإنشاء','Construction Years'],
+  ['سنة التشغيل','Operating Year'], ['سنة إنشاء','Construction Year'], ['سنة','Year'], ['سنوات','Years'],
+  ['الربع','Quarter'], ['الشهر','Month'], ['القيمة','Value'], ['النسبة','Ratio'],
+  ['افتراضي','Default'], ['قيمة مخصصة','Custom Value'], ['قابل للتعديل مباشرة','Directly Editable'],
+  ['إعادة للافتراضي','Reset to Default'], ['مسح التعديلات','Clear Overrides'],
+  ['المصادر = الاستخدامات','Sources = Uses'], ['يجب = صفر','must equal zero'],
+  ['أولاً','First'], ['ثانياً','Second'], ['ثالثاً','Third'], ['رابعاً','Fourth'], ['خامساً','Fifth'],
+  ['نص سنوي','Semi-Annual'], ['ربع سنوي','Quarterly'], ['سنوي','Annual'],
+  ['الأكثر شيوعاً','Most Common'], ['يؤثر على','Affects'], ['بالعملة','in Currency'],
+  ['دولار أمريكي','US Dollar'], ['جنيه مصري','Egyptian Pound'], ['ريال سعودي','Saudi Riyal'],
+  ['درهم إماراتي','UAE Dirham'], ['يورو','Euro'], ['فندق','Hotel'], ['منتجع','Resort'],
+  ['متعدد الاستخدامات','Mixed Use'], ['تجاري','Commercial'], ['سكني','Residential'], ['تجديد / إعادة تطوير','Renovation / Redevelopment'],
+  ['تم إنشاء المشروع','Project Created'], ['اختر مشروعاً أولاً','Select a Project First'],
+  ['تم تصدير ملف Excel','Excel File Exported'], ['خطأ في التحميل','Loading Error'],
+  ['إجمالي/متوسط','Total/Average'], ['البند','Item'], ['الحالة','Status'], ['الحكم','Result'],
+  ['نقاط القوة','Strengths'], ['نقاط الضعف / المخاطر','Weaknesses / Risks'], ['التوصية','Recommendation'],
+  ['ملخص تنفيذي للبنك','Executive Credit Memo'], ['مقارنة السوق','Market Comparison'],
+  ['التحقق من واقعية الافتراضات','Assumptions Reality Check'], ['سيناريوهات الضغط','Stress Testing'],
+  ['التقييم الائتماني','Credit Rating'], ['مكونات التقييم الائتماني','Credit Score Components'],
+  ['احتمال التعثر','Probability of Default'], ['الخسارة المتوقعة','Expected Loss'],
+  ['منخفض','Low'], ['متوسط','Medium'], ['مرتفع','High'], ['ممتاز','Excellent'], ['قوي جداً','Very Strong'],
+  ['جيد','Good'], ['مقبول','Acceptable'], ['ضعيف','Weak'], ['خطر','High Risk'],
+  ['ناجحة','Passed'], ['مراجعة','Review'], ['غير متداولة','Non-current'], ['متداولة','Current']
+];
+
+function translateTextToEnglish(text) {
+  let out = text;
+  const pairs = [...I18N_PAIRS].sort((a,b)=>b[0].length-a[0].length);
+  for (const [ar,en] of pairs) out = out.split(ar).join(en);
+  return out
+    .replace(/Y(\d+)\s*\((\d{4})\)/g, 'Y$1 ($2)')
+    .replace(/(\d+)\s*مفتاح/g, '$1 Keys')
+    .replace(/(\d+)\s*غرفة/g, '$1 Keys')
+    .replace(/الTotal/g, 'Total')
+    .replace(/الHotel/g, 'Hotel')
+    .replace(/الYear/g, 'Year')
+    .replace(/الOperations/g, 'Operations')
+    .replace(/الConstruction/g, 'Construction')
+    .replace(/\s{2,}/g, ' ');
+}
+
+function applyLanguage(root=document.body) {
+  if (!root) return;
+  const isEn = STATE.lang === 'en';
+  const dir = isEn ? 'ltr' : 'rtl';
+  document.documentElement.lang = STATE.lang;
+  document.documentElement.dir = dir;
+  document.body.dir = dir;
+  document.body.style.direction = dir;
+  document.title = isEn ? 'FM Enterprise — Institutional Financial Modeling Platform' : 'FM Enterprise — منصة النمذجة المالية المؤسسية';
+
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parent = node.parentElement;
+    if (!parent || parent.closest('script,style')) continue;
+    if (node.__fmArText === undefined) node.__fmArText = node.nodeValue;
+    node.nodeValue = isEn ? translateTextToEnglish(node.__fmArText) : node.__fmArText;
+  }
+
+  root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
+    ['placeholder','title','aria-label'].forEach(attr => {
+      if (!el.hasAttribute(attr)) return;
+      const prop = '__fmAr_' + attr.replace('-','_');
+      if (el[prop] === undefined) el[prop] = el.getAttribute(attr);
+      el.setAttribute(attr, isEn ? translateTextToEnglish(el[prop]) : el[prop]);
+    });
+  });
+
+  const btn = document.getElementById('lang-btn-label');
+  if (btn) btn.textContent = isEn ? 'ع' : 'EN';
+}
+
+function scheduleLanguageApply() {
+  if (typeof queueMicrotask === 'function') queueMicrotask(() => applyLanguage());
+  else setTimeout(() => applyLanguage(), 0);
 }
 
 // ─── INIT ─────────────────────────────────────────────────────────
 function toggleLang() {
   STATE.lang = STATE.lang === 'ar' ? 'en' : 'ar';
-  const btn = document.getElementById('lang-btn-label');
-  if (btn) btn.textContent = STATE.lang==='ar'?'EN':'ع';
-  document.documentElement.lang = STATE.lang;
-  document.documentElement.dir  = STATE.lang==='ar'?'rtl':'ltr';
+  renderSidebar();
   renderContent();
+  applyLanguage();
+  showToast(STATE.lang==='en' ? '✓ Language changed to English' : '✓ تم تغيير اللغة إلى العربية');
 }
 
 function toggleCurrency(val) {
@@ -2854,6 +3206,7 @@ function initDemo() {
     display_currency: 'USD', construction_yrs: 2,
     cost_schedule: [],
     other_exp: [],
+    owner_funding: { capital:Array(10).fill(0), current_account:Array(10).fill(0) },
     bs_opening: {
       oc_nca_items: [
         { label: 'مشروعات تحت التنفيذ (Rixos)', vals: [122.19,0,0,0,0,0,0,0,0,0] },
@@ -2888,6 +3241,7 @@ function initDemo() {
     console.log('FM: switchTab done');
   } catch(e) { console.error('FM: switchTab failed:', e.message); }
   attachTabListeners();
+  applyLanguage();
   console.log('FM: initDemo complete');
 }
 
@@ -3605,6 +3959,16 @@ header {
 ::-webkit-scrollbar-thumb:hover { background: #A0AEC0; }
 
 /* ── RESPONSIVE ── */
+html[dir="ltr"] body { direction: ltr; }
+html[dir="ltr"] .sidebar { border-left: 0; border-right: 1px solid var(--border); }
+html[dir="ltr"] .project-item.active::before { right: auto; left: 0; border-radius: 0 3px 3px 0; }
+html[dir="ltr"] .fm-table th:first-child,
+html[dir="ltr"] .fm-table td:first-child { text-align: left; }
+html[dir="ltr"] .input-group input,
+html[dir="ltr"] .input-group select { text-align: left; }
+html[dir="ltr"] .input-group input[type="text"] { direction: ltr; text-align: left; }
+html[dir="ltr"] .card-title::before { order: -1; }
+
 @media (max-width: 900px) {
   .sidebar { display: none; }
 }
@@ -3617,7 +3981,7 @@ header {
   <div class="logo">
     <div class="logo-mark">FM</div>
     <div class="logo-text">
-      <strong>FM Enterprise</strong>
+      <strong>FM Enterprise v3</strong>
       <span>Institutional Financial Modeling</span>
     </div>
   </div>
