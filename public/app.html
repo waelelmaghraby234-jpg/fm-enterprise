@@ -345,6 +345,8 @@ function createProject() {
     drawdown_pct: +document.getElementById('np-drawdown').value,
     target_dscr:  +document.getElementById('np-dscr').value,
     repay_freq:   document.getElementById('np-freq').value || 'semi',
+    display_currency: document.getElementById('np-disp-currency')?.value || 'USD',
+    construction_yrs: +document.getElementById('np-const-yrs')?.value || 2,
     cost_schedule: [],
     // Owning Company / Financial Statements
     ga_fixed:   200,    // G&A fixed ($K/year)
@@ -2553,6 +2555,10 @@ function renderCredit(p, c) {
 
 // ─── EXPORT EXCEL ─────────────────────────────────────────────────
 function exportExcel() {
+  if (typeof XLSX === 'undefined') {
+    showToast('تعذر تحميل مكتبة Excel. تأكد من اتصال الإنترنت ثم أعد فتح الملف.');
+    return;
+  }
   const p = getActive();
   if (!p) { showToast('اختر مشروعاً أولاً'); return; }
   const c = getProjectComputed(p);
@@ -2628,7 +2634,7 @@ function exportExcel() {
     ['', '', '', '', '', '', ''],
     ['Period', 'Status', 'Opening Balance ($M)', 'Interest ($M)', 'Principal ($M)', 'Total Payment ($M)', 'Closing Balance ($M)'],
     ...c.sched.map(s => [
-      `Y${s.yr} ${s.half}`,
+      `Y${s.yr} ${s.period}`,
       s.is_grace ? 'GRACE' : 'REPAYING',
       s.opening, -s.interest, s.is_grace ? 0 : -s.principal, -s.total_pmt, s.closing
     ]),
@@ -2648,7 +2654,7 @@ function exportExcel() {
     ['EBIT', ...c.stmts.map(s=>s.ebit), c.stmts.reduce((s,r)=>s+r.ebit,0)],
     ['', ...Array(N+1).fill('')],
     ['--- FINANCING & TAX ---', ...Array(N+1).fill('')],
-    ['Interest Expense', ...c.stmts.map(s=>-s.d_int), -c.stmts.reduce((s,r)=>s+r.d_int,0)],
+    ['Interest Expense', ...c.stmts.map(s=>-s.interest), -c.stmts.reduce((s,r)=>s+r.interest,0)],
     ['EBT', ...c.stmts.map(s=>s.ebt), c.stmts.reduce((s,r)=>s+r.ebt,0)],
     ['Tax', ...c.stmts.map(s=>-s.tax), -c.stmts.reduce((s,r)=>s+r.tax,0)],
     ['NET INCOME', ...c.stmts.map(s=>s.ni), c.stmts.reduce((s,r)=>s+r.ni,0)],
@@ -2700,18 +2706,18 @@ function exportExcel() {
     ['(+) Depreciation (non-cash add-back)', ...c.stmts.map(()=>dep_ann_x), dep_ann_x*N],
     ['(+/-) Working Capital Changes', ...Array(N).fill(0), 0],
     ['(-) Tax Paid', ...c.stmts.map(s=>-s.tax), -c.stmts.reduce((a,s)=>a+s.tax,0)],
-    ['NET CASH FROM OPERATIONS', ...c.stmts.map(s=>s.cfo+dep_ann_x), c.stmts.reduce((a,s)=>a+s.cfo+dep_ann_x,0)],
+    ['NET CASH FROM OPERATIONS', ...c.stmts.map(s=>s.cfo), c.stmts.reduce((a,s)=>a+s.cfo,0)],
     ['', ...Array(N+1).fill('')],
     ['=== B. INVESTING ACTIVITIES ===', ...Array(N+1).fill('')],
-    ['(-) Capex / FF&E Reserve Spending', ...c.stmts.map(s=>s.cfi), c.stmts.reduce((a,s)=>a+s.cfi,0)],
-    ['NET CASH FROM INVESTING', ...c.stmts.map(s=>s.cfi), c.stmts.reduce((a,s)=>a+s.cfi,0)],
+    ['(-) Capex / FF&E Reserve Spending', ...c.stmts.map(()=>0), 0],
+    ['NET CASH FROM INVESTING', ...c.stmts.map(()=>0), 0],
     ['', ...Array(N+1).fill('')],
     ['=== C. FINANCING ACTIVITIES ===', ...Array(N+1).fill('')],
-    ['(-) Interest Paid', ...c.stmts.map(s=>-s.d_int), -c.stmts.reduce((a,s)=>a+s.d_int,0)],
+    ['(-) Interest Paid', ...c.stmts.map(s=>-s.interest), -c.stmts.reduce((a,s)=>a+s.d_int,0)],
     ['(-) Principal Repayment', ...c.annD.map(a=>-a.principal), -c.annD.reduce((a,d)=>a+d.principal,0)],
-    ['NET CASH FROM FINANCING', ...c.stmts.map((s,i)=>-(s.d_int+(c.annD[i]||{principal:0}).principal)), null],
+    ['NET CASH FROM FINANCING', ...c.stmts.map(s=>s.cff), null],
     ['', ...Array(N+1).fill('')],
-    ['NET INCREASE / (DECREASE) IN CASH', ...c.stmts.map((s,i)=>(s.cfo+dep_ann_x)+s.cfi-(s.d_int+(c.annD[i]||{principal:0}).principal)), null],
+    ['NET INCREASE / (DECREASE) IN CASH', ...c.stmts.map(s=>s.net_cf), null],
     ['Opening Cash Balance', ...c.stmts.map((_,i)=>i===0?0:c.stmts[i-1].cash), null],
     ['CLOSING CASH BALANCE', ...c.stmts.map(s=>s.cash), null],
     ['', ...Array(N+1).fill('')],
@@ -2845,6 +2851,7 @@ function initDemo() {
     tenor: 8, grace: 2, repay_pct: 8.33,
     drawdown_pct: 12.5, target_dscr: 1.20,
     ga_fixed: 200, ga_pct: 0, repay_freq: 'semi',
+    display_currency: 'USD', construction_yrs: 2,
     cost_schedule: [],
     other_exp: [],
     bs_opening: {
@@ -2899,200 +2906,27 @@ window.addEventListener('click', e => {
   }
 });
 
-initDemo();
- label: 'الجزء المتداول من القروض', vals: [4.88,8.78,12.68,14.63,17.56,19.51,17.56,0,0,0] },
-        { label: 'ذمم دائنة أخرى', vals: Array(10).fill(0) },
-      ],
-      oc_eq_items: [
-        { label: 'رأس مال إضافي / احتياطيات', vals: Array(10).fill(0) },
-      ],
-    },
-  });
-  STATE.activeId = '1';
-  console.log('FM: initDemo - project added, STATE:', STATE.projects.length);
-  try {
-    renderSidebar();
-    console.log('FM: renderSidebar done');
-  } catch(e) { console.error('FM: renderSidebar failed:', e.message); }
-  try {
-    switchTab('dashboard');
-    console.log('FM: switchTab done');
-  } catch(e) { console.error('FM: switchTab failed:', e.message); }
-  attachTabListeners();
-  console.log('FM: initDemo complete');
-}
 
-// ── Attach tab click handlers after DOM ready ──────────────────
-function attachTabListeners() {
-  document.querySelectorAll('.tab[data-tab]').forEach(tab => {
-    tab.addEventListener('click', function() {
-      switchTab(this.dataset.tab);
-    });
-  });
-}
-
-window.addEventListener('click', e => {
-  if (e.target.classList.contains('modal-overlay')) {
-    e.target.classList.remove('open');
+function bootApp() {
+  if (STATE.projects.length) return;
+  try {
+    initDemo();
+  } catch (err) {
+    console.error('FM: application startup failed:', err);
+    const el = document.getElementById('main-content');
+    if (el) {
+      el.innerHTML = `<div style="padding:20px;background:#FEE2E2;border-radius:8px;margin:20px;color:#9B1C1C">
+        <strong>تعذر تشغيل التطبيق:</strong> ${err.message}
+      </div>`;
+    }
   }
-});
-
-initDemo();
-_cl_items: [
-        { label: 'الجزء المتداول من القروض', vals: [4.88,8.78,12.68,14.63,17.56,19.51,17.56,0,0,0] },
-        { label: 'ذمم دائنة أخرى', vals: Array(10).fill(0) },
-      ],
-      oc_eq_items: [
-        { label: 'رأس مال إضافي / احتياطيات', vals: Array(10).fill(0) },
-      ],
-    },
-  });
-  STATE.activeId = '1';
-  console.log('FM: initDemo - project added, STATE:', STATE.projects.length);
-  try {
-    renderSidebar();
-    console.log('FM: renderSidebar done');
-  } catch(e) { console.error('FM: renderSidebar failed:', e.message); }
-  try {
-    switchTab('dashboard');
-    console.log('FM: switchTab done');
-  } catch(e) { console.error('FM: switchTab failed:', e.message); }
-  attachTabListeners();
-  console.log('FM: initDemo complete');
 }
 
-// ── Attach tab click handlers after DOM ready ──────────────────
-function attachTabListeners() {
-  document.querySelectorAll('.tab[data-tab]').forEach(tab => {
-    tab.addEventListener('click', function() {
-      switchTab(this.dataset.tab);
-    });
-  });
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootApp, { once: true });
+} else {
+  bootApp();
 }
-
-window.addEventListener('click', e => {
-  if (e.target.classList.contains('modal-overlay')) {
-    e.target.classList.remove('open');
-  }
-});
-
-initDemo();
- label: 'الجزء المتداول من القروض', vals: [4.88,8.78,12.68,14.63,17.56,19.51,17.56,0,0,0] },
-        { label: 'ذمم دائنة أخرى', vals: Array(10).fill(0) },
-      ],
-      oc_eq_items: [
-        { label: 'رأس مال إضافي / احتياطيات', vals: Array(10).fill(0) },
-      ],
-    },
-  });
-  STATE.activeId = '1';
-  console.log('FM: initDemo - project added, STATE:', STATE.projects.length);
-  try {
-    renderSidebar();
-    console.log('FM: renderSidebar done');
-  } catch(e) { console.error('FM: renderSidebar failed:', e.message); }
-  try {
-    switchTab('dashboard');
-    console.log('FM: switchTab done');
-  } catch(e) { console.error('FM: switchTab failed:', e.message); }
-  attachTabListeners();
-  console.log('FM: initDemo complete');
-}
-
-// ── Attach tab click handlers after DOM ready ──────────────────
-function attachTabListeners() {
-  document.querySelectorAll('.tab[data-tab]').forEach(tab => {
-    tab.addEventListener('click', function() {
-      switchTab(this.dataset.tab);
-    });
-  });
-}
-
-window.addEventListener('click', e => {
-  if (e.target.classList.contains('modal-overlay')) {
-    e.target.classList.remove('open');
-  }
-});
-
-initDemo();
-7.56,0,0,0] },
-        { label: 'ذمم دائنة أخرى', vals: Array(10).fill(0) },
-      ],
-      oc_eq_items: [
-        { label: 'رأس مال إضافي / احتياطيات', vals: Array(10).fill(0) },
-      ],
-    },
-  });
-  STATE.activeId = '1';
-  console.log('FM: initDemo - project added, STATE:', STATE.projects.length);
-  try {
-    renderSidebar();
-    console.log('FM: renderSidebar done');
-  } catch(e) { console.error('FM: renderSidebar failed:', e.message); }
-  try {
-    switchTab('dashboard');
-    console.log('FM: switchTab done');
-  } catch(e) { console.error('FM: switchTab failed:', e.message); }
-  attachTabListeners();
-  console.log('FM: initDemo complete');
-}
-
-// ── Attach tab click handlers after DOM ready ──────────────────
-function attachTabListeners() {
-  document.querySelectorAll('.tab[data-tab]').forEach(tab => {
-    tab.addEventListener('click', function() {
-      switchTab(this.dataset.tab);
-    });
-  });
-}
-
-window.addEventListener('click', e => {
-  if (e.target.classList.contains('modal-overlay')) {
-    e.target.classList.remove('open');
-  }
-});
-
-initDemo();
- label: 'الجزء المتداول من القروض', vals: [4.88,8.78,12.68,14.63,17.56,19.51,17.56,0,0,0] },
-        { label: 'ذمم دائنة أخرى', vals: Array(10).fill(0) },
-      ],
-      oc_eq_items: [
-        { label: 'رأس مال إضافي / احتياطيات', vals: Array(10).fill(0) },
-      ],
-    },
-  });
-  STATE.activeId = '1';
-  console.log('FM: initDemo - project added, STATE:', STATE.projects.length);
-  try {
-    renderSidebar();
-    console.log('FM: renderSidebar done');
-  } catch(e) { console.error('FM: renderSidebar failed:', e.message); }
-  try {
-    switchTab('dashboard');
-    console.log('FM: switchTab done');
-  } catch(e) { console.error('FM: switchTab failed:', e.message); }
-  attachTabListeners();
-  console.log('FM: initDemo complete');
-}
-
-// ── Attach tab click handlers after DOM ready ──────────────────
-function attachTabListeners() {
-  document.querySelectorAll('.tab[data-tab]').forEach(tab => {
-    tab.addEventListener('click', function() {
-      switchTab(this.dataset.tab);
-    });
-  });
-}
-
-window.addEventListener('click', e => {
-  if (e.target.classList.contains('modal-overlay')) {
-    e.target.classList.remove('open');
-  }
-});
-
-initDemo();
-
-
 
 </script>
 
@@ -4060,7 +3894,21 @@ header {
 </div>
 
 <!-- AUDIT MODAL -->
-<div class="mod
+<div class="modal-overlay" id="audit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✓ Audit — مراجعة النموذج</h3>
+      <button class="modal-close" onclick="closeModal('audit-modal')">×</button>
+    </div>
+    <div class="modal-body" id="audit-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('audit-modal')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 </body>
 </html>
