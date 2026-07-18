@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FM Enterprise v3 — منصة النمذجة المالية المؤسسية</title>
+<title>FM Enterprise v4 — منصة النمذجة المالية المؤسسية</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 
@@ -20,6 +20,205 @@ let STATE = {
   lang: 'ar',
   usd_to_egp: 50.0,
 };
+
+
+// ─── LOCAL PERSISTENCE / AUTO-SAVE ──────────────────────────────
+const STORAGE_KEY = 'FM_ENTERPRISE_STATE';
+const STORAGE_VERSION = 4;
+const AUTO_SAVE_INTERVAL_MS = 10000;
+let autoSaveTimer = null;
+let hasUnsavedChanges = false;
+let lastSavedAt = null;
+let persistenceReady = false;
+
+function storageAvailable() {
+  try {
+    const key = '__fm_storage_test__';
+    localStorage.setItem(key, '1');
+    localStorage.removeItem(key);
+    return true;
+  } catch (err) {
+    console.warn('FM: localStorage unavailable', err);
+    return false;
+  }
+}
+
+function normalizeYearArray(value, years) {
+  const arr = Array.isArray(value) ? value.slice(0, years) : [];
+  while (arr.length < years) arr.push(0);
+  return arr.map(v => Number.isFinite(+v) ? +v : 0);
+}
+
+function normalizeProjectForStorage(project) {
+  const p = project || {};
+  const years = Math.max(1, +p.years || 10);
+  p.years = years;
+  p.repay_freq = p.repay_freq || 'semi';
+  p.display_currency = p.display_currency || p.currency || 'USD';
+  p.construction_yrs = Math.max(1, Math.min(5, +p.construction_yrs || 2));
+  p.cost_schedule = Array.isArray(p.cost_schedule) ? p.cost_schedule.slice(0, years) : [];
+  p.other_exp = Array.isArray(p.other_exp) ? p.other_exp : [];
+  p.other_exp.forEach(item => { item.vals = normalizeYearArray(item.vals, years); });
+  p.owner_funding = p.owner_funding || {};
+  p.owner_funding.capital = normalizeYearArray(p.owner_funding.capital, years);
+  p.owner_funding.current_account = normalizeYearArray(p.owner_funding.current_account, years);
+  p.bs_opening = p.bs_opening || {};
+  ['oc_ca_items','oc_nca_items','oc_cl_items','oc_ncl_items','oc_eq_items'].forEach(cat => {
+    p.bs_opening[cat] = Array.isArray(p.bs_opening[cat]) ? p.bs_opening[cat] : [];
+    p.bs_opening[cat].forEach(item => { item.vals = normalizeYearArray(item.vals, years); });
+  });
+  return p;
+}
+
+function getSaveCopy() {
+  return {
+    projects: (STATE.projects || []).map(p => normalizeProjectForStorage(p)),
+    activeId: STATE.activeId,
+    activeTab: STATE.activeTab,
+    lang: STATE.lang || 'ar',
+    usd_to_egp: +STATE.usd_to_egp || 50,
+  };
+}
+
+function formatSavedTime(date) {
+  if (!date) return '';
+  try {
+    return new Intl.DateTimeFormat(STATE.lang === 'en' ? 'en-GB' : 'ar-EG', {
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    }).format(date);
+  } catch (_) {
+    return date.toLocaleTimeString();
+  }
+}
+
+function updateSaveUI(mode = 'saved') {
+  const badge = document.getElementById('save-status-badge');
+  const timeEl = document.getElementById('save-time-label');
+  const btn = document.getElementById('save-now-btn');
+  if (!badge) return;
+
+  const en = STATE.lang === 'en';
+  const labels = {
+    saved: en ? '✓ Saved' : '✓ محفوظ',
+    dirty: en ? '● Unsaved changes' : '● تغييرات غير محفوظة',
+    saving: en ? '⟳ Saving…' : '⟳ جارٍ الحفظ…',
+    error: en ? '⚠ Save failed' : '⚠ تعذر الحفظ',
+    unavailable: en ? '⚠ Local save unavailable' : '⚠ الحفظ المحلي غير متاح',
+  };
+  badge.textContent = labels[mode] || labels.saved;
+  badge.className = 'save-status ' + mode;
+  if (btn) btn.disabled = mode === 'saving';
+  if (timeEl) {
+    timeEl.textContent = lastSavedAt
+      ? (en ? 'Last save: ' : 'آخر حفظ: ') + formatSavedTime(lastSavedAt)
+      : '';
+  }
+}
+
+function markDirty() {
+  if (!persistenceReady) return;
+  hasUnsavedChanges = true;
+  updateSaveUI('dirty');
+}
+
+function saveState(manual = false, silent = false) {
+  if (!storageAvailable()) {
+    updateSaveUI('unavailable');
+    if (manual && !silent) showToast(STATE.lang === 'en' ? '⚠ Browser local storage is unavailable' : '⚠ الحفظ المحلي غير متاح في هذا المتصفح');
+    return false;
+  }
+  if (!manual && !hasUnsavedChanges) return true;
+  try {
+    if (!silent) updateSaveUI('saving');
+    const now = new Date();
+    const payload = {
+      version: STORAGE_VERSION,
+      savedAt: now.toISOString(),
+      state: getSaveCopy(),
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    lastSavedAt = now;
+    hasUnsavedChanges = false;
+    if (!silent) updateSaveUI('saved');
+    if (manual && !silent) showToast(STATE.lang === 'en' ? '✓ Model saved locally' : '✓ تم حفظ النموذج محلياً');
+    return true;
+  } catch (err) {
+    console.error('FM: save failed', err);
+    updateSaveUI('error');
+    if (manual && !silent) showToast(STATE.lang === 'en' ? '⚠ Save failed' : '⚠ تعذر حفظ النموذج');
+    return false;
+  }
+}
+
+function loadSavedState() {
+  if (!storageAvailable()) return false;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const payload = JSON.parse(raw);
+    const saved = payload && payload.state ? payload.state : payload;
+    if (!saved || !Array.isArray(saved.projects)) return false;
+    STATE = {
+      projects: saved.projects.map(p => normalizeProjectForStorage(p)),
+      activeId: saved.activeId || null,
+      activeTab: saved.activeTab || 'portfolio',
+      lang: saved.lang === 'en' ? 'en' : 'ar',
+      usd_to_egp: +saved.usd_to_egp || 50,
+    };
+    if (STATE.activeId && !STATE.projects.some(p => p.id === STATE.activeId)) {
+      STATE.activeId = STATE.projects.length ? STATE.projects[0].id : null;
+    }
+    lastSavedAt = payload.savedAt ? new Date(payload.savedAt) : null;
+    return true;
+  } catch (err) {
+    console.error('FM: saved state could not be loaded', err);
+    return false;
+  }
+}
+
+function syncHeaderFromState() {
+  const p = STATE.projects.find(pr => pr.id === STATE.activeId);
+  const currency = p && p.display_currency ? p.display_currency : 'USD';
+  const toggle = document.getElementById('hdr-currency-toggle');
+  if (toggle) toggle.value = currency;
+  const rate = document.getElementById('hdr-rate');
+  if (rate) rate.value = STATE.usd_to_egp || 50;
+  const rateBox = document.getElementById('hdr-rate-box');
+  if (rateBox) rateBox.style.display = currency === 'EGP' ? 'flex' : 'none';
+}
+
+function startAutoSave() {
+  if (autoSaveTimer) clearInterval(autoSaveTimer);
+  autoSaveTimer = setInterval(() => saveState(false), AUTO_SAVE_INTERVAL_MS);
+}
+
+function initPersistence(restored) {
+  persistenceReady = true;
+  hasUnsavedChanges = !restored;
+  syncHeaderFromState();
+  updateSaveUI(restored ? 'saved' : 'dirty');
+  startAutoSave();
+
+  document.addEventListener('input', markDirty, true);
+  document.addEventListener('change', markDirty, true);
+  document.addEventListener('click', event => {
+    if (event.target.closest && event.target.closest('#save-now-btn')) return;
+    if (event.target.closest && event.target.closest('button, .tab, .project-item')) markDirty();
+  }, true);
+
+  window.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+      event.preventDefault();
+      saveState(true);
+    }
+  });
+  window.addEventListener('beforeunload', () => saveState(false, true));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveState(false, true);
+  });
+
+  if (!restored) saveState(false, true);
+}
 
 // ─── FORMATTERS ───────────────────────────────────────────────────
 const fM = v => {
@@ -3078,6 +3277,8 @@ const I18N_PAIRS = [
   ['مدة القرض','Loan Tenor'], ['هامش البنك','Bank Spread'], ['معدل SOFR الأساسي','Base SOFR Rate'],
   ['تردد السداد','Repayment Frequency'], ['عملة العرض','Display Currency'],
   ['إلغاء','Cancel'], ['إغلاق','Close'], ['حذف','Delete'], ['تعديل','Edit'], ['حفظ','Save'],
+  ['حفظ الآن','Save Now'], ['محفوظ','Saved'], ['تغييرات غير محفوظة','Unsaved Changes'],
+  ['جارٍ الحفظ','Saving'], ['آخر حفظ','Last Save'], ['تعذر الحفظ','Save Failed'],
   ['مراجعة النموذج','Model Audit'], ['حالة النموذج','Model Status'], ['مراجعة مطلوبة','Review Required'],
   ['كل الفحوصات ناجحة','All Checks Passed'], ['متوازنة','Balanced'], ['يوجد فرق','Difference Exists'],
   ['فرق','Difference'], ['مطابق','Matched'], ['خلفية صفراء = سنوات الإنشاء','Yellow background = construction years'],
@@ -3175,6 +3376,8 @@ function toggleLang() {
   renderSidebar();
   renderContent();
   applyLanguage();
+  updateSaveUI(hasUnsavedChanges ? 'dirty' : 'saved');
+  markDirty();
   showToast(STATE.lang==='en' ? '✓ Language changed to English' : '✓ تم تغيير اللغة إلى العربية');
 }
 
@@ -3248,6 +3451,8 @@ function initDemo() {
 // ── Attach tab click handlers after DOM ready ──────────────────
 function attachTabListeners() {
   document.querySelectorAll('.tab[data-tab]').forEach(tab => {
+    if (tab.dataset.fmBound === '1') return;
+    tab.dataset.fmBound = '1';
     tab.addEventListener('click', function() {
       switchTab(this.dataset.tab);
     });
@@ -3264,7 +3469,20 @@ window.addEventListener('click', e => {
 function bootApp() {
   if (STATE.projects.length) return;
   try {
-    initDemo();
+    const restored = loadSavedState();
+    if (restored) {
+      renderSidebar();
+      attachTabListeners();
+      const validTabs = ['portfolio','setup','capex','financing','usali','debt','statements','banking','valuation','dashboard','credit'];
+      switchTab(validTabs.includes(STATE.activeTab) ? STATE.activeTab : 'portfolio');
+      applyLanguage();
+    } else {
+      initDemo();
+    }
+    initPersistence(restored);
+    if (restored) {
+      showToast(STATE.lang === 'en' ? '✓ Last saved session restored' : '✓ تم استرجاع آخر جلسة محفوظة');
+    }
   } catch (err) {
     console.error('FM: application startup failed:', err);
     const el = document.getElementById('main-content');
@@ -3391,6 +3609,35 @@ header {
   align-items: center;
   gap: 10px;
 }
+
+
+.save-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 105px;
+  line-height: 1.1;
+}
+
+.save-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.save-status.saved { background: rgba(16,185,129,.16); color: #86EFAC; border-color: rgba(134,239,172,.25); }
+.save-status.dirty { background: rgba(245,158,11,.16); color: #FCD34D; border-color: rgba(252,211,77,.25); }
+.save-status.saving { background: rgba(59,130,246,.16); color: #93C5FD; border-color: rgba(147,197,253,.25); }
+.save-status.error,
+.save-status.unavailable { background: rgba(239,68,68,.16); color: #FCA5A5; border-color: rgba(252,165,165,.25); }
+.save-time { color: rgba(255,255,255,.52); font-size: 8.5px; min-height: 10px; margin-top: 2px; white-space: nowrap; }
+.save-now-btn:disabled { opacity: .65; cursor: wait; transform: none; }
 
 .btn {
   display: inline-flex;
@@ -3969,8 +4216,15 @@ html[dir="ltr"] .input-group select { text-align: left; }
 html[dir="ltr"] .input-group input[type="text"] { direction: ltr; text-align: left; }
 html[dir="ltr"] .card-title::before { order: -1; }
 
+@media (max-width: 1100px) {
+  .save-time { display: none; }
+  .save-panel { min-width: auto; }
+  .save-now-btn { padding-inline: 9px; }
+}
+
 @media (max-width: 900px) {
   .sidebar { display: none; }
+  .save-panel { display: none; }
 }
 </style>
 </head>
@@ -3981,7 +4235,7 @@ html[dir="ltr"] .card-title::before { order: -1; }
   <div class="logo">
     <div class="logo-mark">FM</div>
     <div class="logo-text">
-      <strong>FM Enterprise v3</strong>
+      <strong>FM Enterprise v4</strong>
       <span>Institutional Financial Modeling</span>
     </div>
   </div>
@@ -3989,6 +4243,11 @@ html[dir="ltr"] .card-title::before { order: -1; }
     <span id="active-project-label" style="color:rgba(255,255,255,.6);font-size:12px;"></span>
     <select id="hdr-currency-toggle" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:white;padding:5px 8px;border-radius:7px;font-size:11px" onchange="toggleCurrency(this.value)"><option value="USD">$ USD</option><option value="EGP">ج EGP</option></select>
     <div id="hdr-rate-box" style="display:none;align-items:center;gap:4px"><span style="color:rgba(255,255,255,.6);font-size:11px">1$=</span><input type="number" id="hdr-rate" value="50" min="1" max="200" style="width:55px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:white;padding:4px 6px;border-radius:6px;font-size:11px;text-align:center" onchange="STATE.usd_to_egp=+this.value;renderContent()"><span style="color:rgba(255,255,255,.6);font-size:11px">ج</span></div>
+    <div class="save-panel" title="يتم الحفظ تلقائياً كل 10 ثوانٍ">
+      <span id="save-status-badge" class="save-status dirty">● تغييرات غير محفوظة</span>
+      <span id="save-time-label" class="save-time"></span>
+    </div>
+    <button class="btn btn-ghost save-now-btn" id="save-now-btn" onclick="saveState(true)">💾 حفظ الآن</button>
     <button class="btn btn-ghost" style="font-size:11px" onclick="toggleLang()"><span id="lang-btn-label">EN</span></button>
     <button class="btn btn-ghost" onclick="showAudit()">✓ Audit</button>
     <button class="btn btn-gold" onclick="exportExcel()">⬇ Export Excel</button>
