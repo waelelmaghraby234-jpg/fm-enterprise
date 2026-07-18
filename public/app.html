@@ -16,7 +16,9 @@
 let STATE = {
   projects: [],
   activeId: null,
-  activeTab: 'portfolio'
+  activeTab: 'portfolio',
+  lang: 'ar',
+  usd_to_egp: 50.0,
 };
 
 // ─── FORMATTERS ───────────────────────────────────────────────────
@@ -1395,7 +1397,7 @@ function renderBanking(p, c) {
       <div class="card-body">
         ${cov('DSCR (الحد الأدنى)', minDSCR, p.target_dscr, true, fX)}
         ${cov('LTV (نسبة القرض لقيمة الاستثمار)', cs.ltv, 0.75, false, fP)}
-        ${cov('GOP Margin (سنة 3)', c.usali[2]?.gop_pct||0, 0.40, true, fP)}
+        ${cov('GOP Margin (سنة 3)', (c.usali[2]&&c.usali[2].gop_pct)||0, 0.40, true, fP)}
         ${cov('EBITDA Margin (متوسط)', c.usali.reduce((s,u)=>s+u.ebitda_pct,0)/p.years, 0.35, true, fP)}
         ${cov('Debt / EBITDA (سنة 1)', cs.debt/c.usali[0].ebitda, 6.0, false, fX)}
         ${cov('Debt Yield (NOI Y1 / Debt)', c.usali[0].noi/cs.debt, 0.10, true, fP)}
@@ -1485,7 +1487,7 @@ function renderValuation(p, c) {
     const ds = i < c.annD.length ? c.annD[i].total_ds : 0;
     return u.noi - ds;
   })];
-  equity_cf[equity_cf.length-1] += terminal_val - (c.annD[c.annD.length-1]?.closing||0);
+  equity_cf[equity_cf.length-1] += terminal_val - ((c.annD[c.annD.length-1]&&c.annD[c.annD.length-1].closing)||0);
   let irr = 0.12;
   for (let iter=0; iter<50; iter++) {
     let npv=0, dnpv=0;
@@ -1754,7 +1756,7 @@ function showAudit() {
     ${chk('المصادر = الاستخدامات', src_ok, fM(cs.equity+cs.debt-cs.tot), null)}
     ${chk('DSCR ≥ Target', isFinite(minDSCR)&&minDSCR>=p.target_dscr, isFinite(minDSCR)?fX(minDSCR):'—', fX(p.target_dscr))}
     ${chk('LTV ≤ 75%', cs.ltv<=0.75, fP(cs.ltv), '75%')}
-    ${chk('GOP Margin Y3 ≥ 40%', (c.usali[2]?.gop_pct||0)>=0.4, fP(c.usali[2]?.gop_pct||0), '40%')}
+    ${chk('GOP Margin Y3 ≥ 40%', ((c.usali[2]&&c.usali[2].gop_pct)||0)>=0.4, fP((c.usali[2]&&c.usali[2].gop_pct)||0), '40%')}
     ${chk('EBITDA Y1 > 0', c.usali[0].ebitda>0, fM(c.usali[0].ebitda), '> 0')}
     ${chk('الإيرادات تنمو', c.usali[p.years-1].tot_rev>c.usali[0].tot_rev, '✓', null)}
     ${chk('عدد الغرف > 0', p.keys>0, fN(p.keys), '> 0')}
