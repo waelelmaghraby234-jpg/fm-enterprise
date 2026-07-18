@@ -698,6 +698,9 @@ header {
   </div>
   <div class="header-actions">
     <span id="active-project-label" style="color:rgba(255,255,255,.6);font-size:12px;"></span>
+    <select id="hdr-currency-toggle" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:white;padding:5px 8px;border-radius:7px;font-size:11px" onchange="toggleCurrency(this.value)"><option value="USD">$ USD</option><option value="EGP">ج EGP</option></select>
+    <div id="hdr-rate-box" style="display:none;align-items:center;gap:4px"><span style="color:rgba(255,255,255,.6);font-size:11px">1$=</span><input type="number" id="hdr-rate" value="50" min="1" max="200" style="width:55px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:white;padding:4px 6px;border-radius:6px;font-size:11px;text-align:center" onchange="STATE.usd_to_egp=+this.value;renderContent()"><span style="color:rgba(255,255,255,.6);font-size:11px">ج</span></div>
+    <button class="btn btn-ghost" style="font-size:11px" onclick="toggleLang()"><span id="lang-btn-label">EN</span></button>
     <button class="btn btn-ghost" onclick="showAudit()">✓ Audit</button>
     <button class="btn btn-gold" onclick="exportExcel()">⬇ Export Excel</button>
     <button class="btn btn-ghost" onclick="openNewProject()">+ مشروع جديد</button>
@@ -941,6 +944,18 @@ header {
           <span class="input-hint">يؤثر على جدول السداد وحساب DSCR</span>
         </div>
         <div class="input-group">
+          <label>عملة العرض</label>
+          <select id="np-disp-currency">
+            <option value="USD">$ USD — دولار أمريكي</option>
+            <option value="EGP">ج EGP — جنيه مصري</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>مدة الإنشاء (سنوات)</label>
+          <input type="number" id="np-const-yrs" value="2" min="1" max="5">
+          <span class="input-hint">يؤثر على خط زمني الميزانية</span>
+        </div>
+        <div class="input-group">
           <label>Target DSCR (×)</label>
           <input type="number" id="np-dscr" value="1.20" min="1" max="3" step="0.05">
         </div>
@@ -954,22 +969,7 @@ header {
 </div>
 
 <!-- AUDIT MODAL -->
-<div class="modal-overlay" id="audit-modal">
-  <div class="modal" style="width:560px;">
-    <div class="modal-header">
-      <h3>✓ Audit Checks — فحص سلامة النموذج</h3>
-      <button class="modal-close" onclick="closeModal('audit-modal')">×</button>
-    </div>
-    <div class="modal-body" id="audit-body"></div>
-    <div class="modal-footer">
-      <button class="btn btn-outline" onclick="closeModal('audit-modal')">إغلاق</button>
-    </div>
-  </div>
-</div>
-
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
-
+<div class="mod
 <script>
 // ═══════════════════════════════════════════════════════════════════
 // FM ENTERPRISE — Core Engine
@@ -1153,22 +1153,30 @@ function computeStatements(p, usali, annDebt, cs) {
   const q_rate     = (p.sofr + p.spread) / 100 / 4;
   const draw_pct   = p.drawdown_pct / 100;
 
-  // Build construction-period balance sheet snapshots
+  // Build construction-period balance sheet snapshots (dynamic)
+  const const_yrs  = Math.max(1, Math.min(5, p.construction_yrs || 2));
+  const total_qtrs = const_yrs * 4;
   let debt_drawn=0, idc_cap=0;
   const qtrs = [];
-  for (let q=0; q<8; q++) {
+  for (let q=0; q<total_qtrs; q++) {
     const drawn = cs.debt * draw_pct;
     const avg   = q===0 ? drawn/2 : debt_drawn + drawn/2;
     debt_drawn += drawn;
     idc_cap    += avg * q_rate;
     qtrs.push({debt_drawn, idc_cap, wip: debt_drawn+idc_cap});
   }
-  // 3 BS snapshots: Opening(year-3), End-Const-Yr1(year-2), COD(year-1)
-  const bs_pre = [
-    {yr: p.opening-3, label:'رصيد افتتاحي',    wip:0,           debt_drawn:0,            idc:0,           equity_paid:0},
-    {yr: p.opening-2, label:'نهاية سنة إنشاء 1', wip:qtrs[3].wip, debt_drawn:qtrs[3].debt_drawn, idc:qtrs[3].idc_cap, equity_paid:cs.equity*0.5},
-    {yr: p.opening-1, label:'COD (نهاية الإنشاء)', wip:qtrs[7].wip, debt_drawn:qtrs[7].debt_drawn, idc:qtrs[7].idc_cap, equity_paid:cs.equity},
-  ];
+  const bs_pre = [];
+  bs_pre.push({yr:p.opening-const_yrs-1, label:'رصيد افتتاحي', wip:0, debt_drawn:0, idc:0, equity_paid:0});
+  for (let cy=0; cy<const_yrs; cy++) {
+    const q_end = Math.min((cy+1)*4-1, qtrs.length-1);
+    const snap  = qtrs[q_end];
+    const eq_pct= cy < const_yrs-1 ? (cy+1)/const_yrs*0.8 : 1.0;
+    bs_pre.push({
+      yr: p.opening-const_yrs+cy,
+      label: cy===const_yrs-1?'COD (نهاية الإنشاء)':'نهاية سنة إنشاء '+(cy+1),
+      wip: snap.wip, debt_drawn: snap.debt_drawn, idc: snap.idc_cap, equity_paid: cs.equity*eq_pct
+    });
+  }
 
   const stmts = [];
   let cum_ni=0, cum_cash=0;
@@ -1198,13 +1206,21 @@ function computeStatements(p, usali, annDebt, cs) {
 
     const nfa   = cs.tot-dep_annual*(i+1);
     const recv  = u.tot_rev*0.05;
-    const tot_a = nfa+cash+recv;
+    // Include user-defined OC items for accurate BS check
+    const _bo   = p.bs_opening||{};
+    const _ocs  = (items) => (items||[]).reduce((s,it)=>s+(it.vals&&it.vals[i]!=null?+it.vals[i]:0),0);
+    const _oca  = _ocs(_bo.oc_ca_items);
+    const _onca = _ocs(_bo.oc_nca_items);
+    const _ocl  = _ocs(_bo.oc_cl_items);
+    const _oncl = _ocs(_bo.oc_ncl_items);
+    const _oeq  = _ocs(_bo.oc_eq_items);
+    const tot_a = nfa + _onca + cash + recv + _oca;
     const ltd   = d.closing;
     const pay   = u.tot_rev*0.03;
     const accr  = u.tot_rev*0.02;
     const s_cap = cs.equity;
-    const tot_eq= s_cap+cum_ni;
-    const tot_le= ltd+pay+accr+tot_eq;
+    const tot_eq= s_cap + cum_ni + _oeq;
+    const tot_le= ltd + _oncl + pay + accr + _ocl + tot_eq;
     const bs_chk= Math.round((tot_a-tot_le)*100)/100;
     const dscr  = d.total_ds>0?hotel_noi/d.total_ds:null;
 
@@ -1219,7 +1235,7 @@ function computeStatements(p, usali, annDebt, cs) {
       dscr,ltv:cs.debt>0?ltd/cs.tot:0,is_grace:d.is_grace
     });
   }
-  return {stmts, bs_pre, dep_annual, bs_yr_start: p.opening-3};
+  return {stmts, bs_pre, dep_annual, bs_yr_start: p.opening-const_yrs-1};
 }
 
 
@@ -3735,6 +3751,23 @@ function showToast(msg) {
 }
 
 // ─── INIT ─────────────────────────────────────────────────────────
+function toggleLang() {
+  STATE.lang = STATE.lang === 'ar' ? 'en' : 'ar';
+  const btn = document.getElementById('lang-btn-label');
+  if (btn) btn.textContent = STATE.lang==='ar'?'EN':'ع';
+  document.documentElement.lang = STATE.lang;
+  document.documentElement.dir  = STATE.lang==='ar'?'rtl':'ltr';
+  renderContent();
+}
+
+function toggleCurrency(val) {
+  const p = STATE.projects.find(pr=>pr.id===STATE.activeId);
+  if (p) p.display_currency = val;
+  const rb = document.getElementById('hdr-rate-box');
+  if (rb) rb.style.display = val==='EGP'?'flex':'none';
+  renderContent();
+}
+
 function initDemo() {
   // Load Carlton BM as default project
   STATE.projects.push({
@@ -3770,6 +3803,107 @@ function initDemo() {
       ],
       oc_cl_items: [
         { label: 'الجزء المتداول من القروض', vals: [4.88,8.78,12.68,14.63,17.56,19.51,17.56,0,0,0] },
+        { label: 'ذمم دائنة أخرى', vals: Array(10).fill(0) },
+      ],
+      oc_eq_items: [
+        { label: 'رأس مال إضافي / احتياطيات', vals: Array(10).fill(0) },
+      ],
+    },
+  });
+  STATE.activeId = '1';
+  renderSidebar();
+  switchTab('dashboard');
+}
+
+window.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('open');
+  }
+});
+
+initDemo();
+ label: 'الجزء المتداول من القروض', vals: [4.88,8.78,12.68,14.63,17.56,19.51,17.56,0,0,0] },
+        { label: 'ذمم دائنة أخرى', vals: Array(10).fill(0) },
+      ],
+      oc_eq_items: [
+        { label: 'رأس مال إضافي / احتياطيات', vals: Array(10).fill(0) },
+      ],
+    },
+  });
+  STATE.activeId = '1';
+  renderSidebar();
+  switchTab('dashboard');
+}
+
+window.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('open');
+  }
+});
+
+initDemo();
+_cl_items: [
+        { label: 'الجزء المتداول من القروض', vals: [4.88,8.78,12.68,14.63,17.56,19.51,17.56,0,0,0] },
+        { label: 'ذمم دائنة أخرى', vals: Array(10).fill(0) },
+      ],
+      oc_eq_items: [
+        { label: 'رأس مال إضافي / احتياطيات', vals: Array(10).fill(0) },
+      ],
+    },
+  });
+  STATE.activeId = '1';
+  renderSidebar();
+  switchTab('dashboard');
+}
+
+window.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('open');
+  }
+});
+
+initDemo();
+ label: 'الجزء المتداول من القروض', vals: [4.88,8.78,12.68,14.63,17.56,19.51,17.56,0,0,0] },
+        { label: 'ذمم دائنة أخرى', vals: Array(10).fill(0) },
+      ],
+      oc_eq_items: [
+        { label: 'رأس مال إضافي / احتياطيات', vals: Array(10).fill(0) },
+      ],
+    },
+  });
+  STATE.activeId = '1';
+  renderSidebar();
+  switchTab('dashboard');
+}
+
+window.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('open');
+  }
+});
+
+initDemo();
+7.56,0,0,0] },
+        { label: 'ذمم دائنة أخرى', vals: Array(10).fill(0) },
+      ],
+      oc_eq_items: [
+        { label: 'رأس مال إضافي / احتياطيات', vals: Array(10).fill(0) },
+      ],
+    },
+  });
+  STATE.activeId = '1';
+  renderSidebar();
+  switchTab('dashboard');
+}
+
+window.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('open');
+  }
+});
+
+initDemo();
+ label: 'الجزء المتداول من القروض', vals: [4.88,8.78,12.68,14.63,17.56,19.51,17.56,0,0,0] },
         { label: 'ذمم دائنة أخرى', vals: Array(10).fill(0) },
       ],
       oc_eq_items: [
