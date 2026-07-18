@@ -2868,6 +2868,16 @@ function initDemo() {
   STATE.activeId = '1';
   renderSidebar();
   switchTab('dashboard');
+  attachTabListeners();
+}
+
+// ── Attach tab click handlers after DOM ready ──────────────────
+function attachTabListeners() {
+  document.querySelectorAll('.tab[data-tab]').forEach(tab => {
+    tab.addEventListener('click', function() {
+      switchTab(this.dataset.tab);
+    });
+  });
 }
 
 window.addEventListener('click', e => {
@@ -2888,6 +2898,16 @@ initDemo();
   STATE.activeId = '1';
   renderSidebar();
   switchTab('dashboard');
+  attachTabListeners();
+}
+
+// ── Attach tab click handlers after DOM ready ──────────────────
+function attachTabListeners() {
+  document.querySelectorAll('.tab[data-tab]').forEach(tab => {
+    tab.addEventListener('click', function() {
+      switchTab(this.dataset.tab);
+    });
+  });
 }
 
 window.addEventListener('click', e => {
@@ -2909,6 +2929,16 @@ _cl_items: [
   STATE.activeId = '1';
   renderSidebar();
   switchTab('dashboard');
+  attachTabListeners();
+}
+
+// ── Attach tab click handlers after DOM ready ──────────────────
+function attachTabListeners() {
+  document.querySelectorAll('.tab[data-tab]').forEach(tab => {
+    tab.addEventListener('click', function() {
+      switchTab(this.dataset.tab);
+    });
+  });
 }
 
 window.addEventListener('click', e => {
@@ -2929,6 +2959,16 @@ initDemo();
   STATE.activeId = '1';
   renderSidebar();
   switchTab('dashboard');
+  attachTabListeners();
+}
+
+// ── Attach tab click handlers after DOM ready ──────────────────
+function attachTabListeners() {
+  document.querySelectorAll('.tab[data-tab]').forEach(tab => {
+    tab.addEventListener('click', function() {
+      switchTab(this.dataset.tab);
+    });
+  });
 }
 
 window.addEventListener('click', e => {
@@ -2949,6 +2989,16 @@ initDemo();
   STATE.activeId = '1';
   renderSidebar();
   switchTab('dashboard');
+  attachTabListeners();
+}
+
+// ── Attach tab click handlers after DOM ready ──────────────────
+function attachTabListeners() {
+  document.querySelectorAll('.tab[data-tab]').forEach(tab => {
+    tab.addEventListener('click', function() {
+      switchTab(this.dataset.tab);
+    });
+  });
 }
 
 window.addEventListener('click', e => {
@@ -2969,6 +3019,16 @@ initDemo();
   STATE.activeId = '1';
   renderSidebar();
   switchTab('dashboard');
+  attachTabListeners();
+}
+
+// ── Attach tab click handlers after DOM ready ──────────────────
+function attachTabListeners() {
+  document.querySelectorAll('.tab[data-tab]').forEach(tab => {
+    tab.addEventListener('click', function() {
+      switchTab(this.dataset.tab);
+    });
+  });
 }
 
 window.addEventListener('click', e => {
@@ -3702,17 +3762,17 @@ header {
   <!-- MAIN -->
   <main class="main">
     <nav class="tabs" id="main-tabs">
-      <div class="tab active" data-tab="portfolio" onclick="switchTab('portfolio')">🏛 المحفظة</div>
-      <div class="tab" data-tab="setup" onclick="switchTab('setup')">⚙ المدخلات</div>
-      <div class="tab" data-tab="capex" onclick="switchTab('capex')">🏗 التكلفة الاستثمارية</div>
-      <div class="tab" data-tab="financing" onclick="switchTab('financing')">🏦 التمويل</div>
-      <div class="tab" data-tab="usali" onclick="switchTab('usali')">📊 USALI</div>
-      <div class="tab" data-tab="debt" onclick="switchTab('debt')">📋 جدول الدين</div>
-      <div class="tab" data-tab="statements" onclick="switchTab('statements')">📑 القوائم المالية</div>
-      <div class="tab" data-tab="banking" onclick="switchTab('banking')">🏛 Banking Module</div>
-      <div class="tab" data-tab="valuation" onclick="switchTab('valuation')">💰 التقييم</div>
-      <div class="tab" data-tab="dashboard" onclick="switchTab('dashboard')">📈 Dashboard</div>
-      <div class="tab" data-tab="credit" onclick="switchTab('credit')">🎯 تحليل الائتمان</div>
+      <div class="tab active" data-tab="portfolio">🏛 المحفظة</div>
+      <div class="tab" data-tab="setup">⚙ المدخلات</div>
+      <div class="tab" data-tab="capex">🏗 التكلفة الاستثمارية</div>
+      <div class="tab" data-tab="financing">🏦 التمويل</div>
+      <div class="tab" data-tab="usali">📊 USALI</div>
+      <div class="tab" data-tab="debt">📋 جدول الدين</div>
+      <div class="tab" data-tab="statements">📑 القوائم المالية</div>
+      <div class="tab" data-tab="banking">🏛 Banking Module</div>
+      <div class="tab" data-tab="valuation">💰 التقييم</div>
+      <div class="tab" data-tab="dashboard">📈 Dashboard</div>
+      <div class="tab" data-tab="credit">🎯 تحليل الائتمان</div>
     </nav>
     <div class="content" id="main-content">
       <!-- Content rendered dynamically -->
