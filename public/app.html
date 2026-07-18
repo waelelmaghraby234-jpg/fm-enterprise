@@ -487,6 +487,9 @@ function renderContent() {
 
 // ─── PORTFOLIO TAB ────────────────────────────────────────────────
 function renderPortfolio() {
+  console.log('FM: renderPortfolio called, projects:', STATE.projects.length);
+  const el = document.getElementById('main-content');
+  console.log('FM: main-content element:', el ? 'FOUND' : 'NOT FOUND');
   if (!STATE.projects.length) {
     document.getElementById('main-content').innerHTML = `
       <div class="empty-state">
@@ -2868,9 +2871,17 @@ function initDemo() {
     },
   });
   STATE.activeId = '1';
-  renderSidebar();
-  switchTab('dashboard');
+  console.log('FM: initDemo - project added, STATE:', STATE.projects.length);
+  try {
+    renderSidebar();
+    console.log('FM: renderSidebar done');
+  } catch(e) { console.error('FM: renderSidebar failed:', e.message); }
+  try {
+    switchTab('dashboard');
+    console.log('FM: switchTab done');
+  } catch(e) { console.error('FM: switchTab failed:', e.message); }
   attachTabListeners();
+  console.log('FM: initDemo complete');
 }
 
 // ── Attach tab click handlers after DOM ready ──────────────────
@@ -2898,9 +2909,17 @@ initDemo();
     },
   });
   STATE.activeId = '1';
-  renderSidebar();
-  switchTab('dashboard');
+  console.log('FM: initDemo - project added, STATE:', STATE.projects.length);
+  try {
+    renderSidebar();
+    console.log('FM: renderSidebar done');
+  } catch(e) { console.error('FM: renderSidebar failed:', e.message); }
+  try {
+    switchTab('dashboard');
+    console.log('FM: switchTab done');
+  } catch(e) { console.error('FM: switchTab failed:', e.message); }
   attachTabListeners();
+  console.log('FM: initDemo complete');
 }
 
 // ── Attach tab click handlers after DOM ready ──────────────────
@@ -2929,9 +2948,17 @@ _cl_items: [
     },
   });
   STATE.activeId = '1';
-  renderSidebar();
-  switchTab('dashboard');
+  console.log('FM: initDemo - project added, STATE:', STATE.projects.length);
+  try {
+    renderSidebar();
+    console.log('FM: renderSidebar done');
+  } catch(e) { console.error('FM: renderSidebar failed:', e.message); }
+  try {
+    switchTab('dashboard');
+    console.log('FM: switchTab done');
+  } catch(e) { console.error('FM: switchTab failed:', e.message); }
   attachTabListeners();
+  console.log('FM: initDemo complete');
 }
 
 // ── Attach tab click handlers after DOM ready ──────────────────
@@ -2959,9 +2986,17 @@ initDemo();
     },
   });
   STATE.activeId = '1';
-  renderSidebar();
-  switchTab('dashboard');
+  console.log('FM: initDemo - project added, STATE:', STATE.projects.length);
+  try {
+    renderSidebar();
+    console.log('FM: renderSidebar done');
+  } catch(e) { console.error('FM: renderSidebar failed:', e.message); }
+  try {
+    switchTab('dashboard');
+    console.log('FM: switchTab done');
+  } catch(e) { console.error('FM: switchTab failed:', e.message); }
   attachTabListeners();
+  console.log('FM: initDemo complete');
 }
 
 // ── Attach tab click handlers after DOM ready ──────────────────
@@ -2989,9 +3024,17 @@ initDemo();
     },
   });
   STATE.activeId = '1';
-  renderSidebar();
-  switchTab('dashboard');
+  console.log('FM: initDemo - project added, STATE:', STATE.projects.length);
+  try {
+    renderSidebar();
+    console.log('FM: renderSidebar done');
+  } catch(e) { console.error('FM: renderSidebar failed:', e.message); }
+  try {
+    switchTab('dashboard');
+    console.log('FM: switchTab done');
+  } catch(e) { console.error('FM: switchTab failed:', e.message); }
   attachTabListeners();
+  console.log('FM: initDemo complete');
 }
 
 // ── Attach tab click handlers after DOM ready ──────────────────
@@ -3019,9 +3062,17 @@ initDemo();
     },
   });
   STATE.activeId = '1';
-  renderSidebar();
-  switchTab('dashboard');
+  console.log('FM: initDemo - project added, STATE:', STATE.projects.length);
+  try {
+    renderSidebar();
+    console.log('FM: renderSidebar done');
+  } catch(e) { console.error('FM: renderSidebar failed:', e.message); }
+  try {
+    switchTab('dashboard');
+    console.log('FM: switchTab done');
+  } catch(e) { console.error('FM: switchTab failed:', e.message); }
   attachTabListeners();
+  console.log('FM: initDemo complete');
 }
 
 // ── Attach tab click handlers after DOM ready ──────────────────
