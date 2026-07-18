@@ -5,973 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FM Enterprise — منصة النمذجة المالية المؤسسية</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<style>
-/* ═══════════════════════════════════════════════════════════
-   FM ENTERPRISE — Design System
-   Palette: Midnight Navy + Warm Gold + Slate + Off-white
-   Typography: System UI stack with deliberate weight play
-   Signature: The vertical gold rule marking active state
-═══════════════════════════════════════════════════════════ */
-:root {
-  --navy:      #0B1E3D;
-  --navy2:     #142847;
-  --navy3:     #1C3461;
-  --gold:      #C8962A;
-  --gold-lt:   #E8B84B;
-  --gold-pale: #FDF4E0;
-  --slate:     #4A5568;
-  --slate-lt:  #718096;
-  --off-white: #F7F8FA;
-  --white:     #FFFFFF;
-  --border:    #E2E8F0;
-  --green:     #1A6B45;
-  --green-lt:  #D1FAE5;
-  --red:       #9B1C1C;
-  --red-lt:    #FEE2E2;
-  --amber:     #92400E;
-  --amber-lt:  #FEF3C7;
-  --blue:      #1E40AF;
-  --blue-lt:   #DBEAFE;
-  --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
-  --shadow-md: 0 4px 16px rgba(0,0,0,.10);
-  --shadow-lg: 0 8px 32px rgba(0,0,0,.14);
-  --radius:    8px;
-  --radius-lg: 14px;
-  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
-}
-
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
-  font-family: var(--font);
-  background: var(--off-white);
-  color: var(--navy);
-  min-height: 100vh;
-  direction: rtl;
-  font-size: 13px;
-}
-
-/* ── HEADER ── */
-header {
-  background: var(--navy);
-  color: var(--white);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 28px;
-  height: 58px;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  box-shadow: var(--shadow-md);
-}
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.logo-mark {
-  width: 34px;
-  height: 34px;
-  background: linear-gradient(135deg, var(--gold), var(--gold-lt));
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 16px;
-  color: var(--navy);
-  letter-spacing: -1px;
-}
-
-.logo-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-}
-
-.logo-text strong {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: .5px;
-  color: var(--white);
-}
-
-.logo-text span {
-  font-size: 10px;
-  color: rgba(255,255,255,.55);
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  margin-top: 2px;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border-radius: var(--radius);
-  border: none;
-  cursor: pointer;
-  font-family: var(--font);
-  font-size: 12.5px;
-  font-weight: 600;
-  transition: all .15s;
-  white-space: nowrap;
-}
-
-.btn-gold {
-  background: linear-gradient(135deg, var(--gold), var(--gold-lt));
-  color: var(--navy);
-}
-
-.btn-gold:hover { opacity: .9; transform: translateY(-1px); }
-
-.btn-ghost {
-  background: rgba(255,255,255,.1);
-  color: var(--white);
-  border: 1px solid rgba(255,255,255,.2);
-}
-
-.btn-ghost:hover { background: rgba(255,255,255,.18); }
-
-.btn-outline {
-  background: var(--white);
-  color: var(--navy);
-  border: 1.5px solid var(--border);
-}
-
-.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
-
-.btn-danger {
-  background: var(--red-lt);
-  color: var(--red);
-  border: 1px solid #FECACA;
-}
-
-.btn-danger:hover { background: #FEE2E2; }
-
-/* ── LAYOUT ── */
-.app {
-  display: flex;
-  height: calc(100vh - 58px);
-}
-
-/* ── SIDEBAR ── */
-.sidebar {
-  width: 260px;
-  background: var(--white);
-  border-left: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.sidebar-top {
-  padding: 16px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.sidebar-top h3 {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--slate);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.projects-list {
-  flex: 1;
-  overflow-y: auto;
-  padding: 8px;
-}
-
-.project-item {
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  cursor: pointer;
-  margin-bottom: 2px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transition: all .15s;
-  border: 1.5px solid transparent;
-  position: relative;
-}
-
-.project-item:hover { background: var(--off-white); }
-
-.project-item.active {
-  background: var(--gold-pale);
-  border-color: var(--gold);
-}
-
-.project-item.active::before {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: 6px;
-  bottom: 6px;
-  width: 3px;
-  background: var(--gold);
-  border-radius: 0 0 0 3px;
-}
-
-.project-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  flex-shrink: 0;
-}
-
-.project-meta { flex: 1; min-width: 0; }
-.project-meta strong {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.project-meta span {
-  font-size: 11px;
-  color: var(--slate-lt);
-}
-
-/* ── MAIN CONTENT ── */
-.main {
-  flex: 1;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-/* ── TABS ── */
-.tabs {
-  display: flex;
-  background: var(--white);
-  border-bottom: 1px solid var(--border);
-  padding: 0 20px;
-  overflow-x: auto;
-  flex-shrink: 0;
-}
-
-.tab {
-  padding: 12px 16px;
-  cursor: pointer;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--slate-lt);
-  white-space: nowrap;
-  border-bottom: 2.5px solid transparent;
-  transition: all .15s;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.tab:hover { color: var(--navy); }
-.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
-
-/* ── CONTENT AREA ── */
-.content {
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px;
-}
-
-/* ── CARDS ── */
-.card {
-  background: var(--white);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-  margin-bottom: 16px;
-  overflow: hidden;
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--border);
-  background: linear-gradient(to bottom, var(--white), #FAFBFC);
-}
-
-.card-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--navy);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.card-title::before {
-  content: '';
-  width: 4px;
-  height: 16px;
-  background: var(--gold);
-  border-radius: 2px;
-}
-
-.card-body { padding: 18px; }
-
-/* ── KPI GRID ── */
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.kpi-box {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 14px 16px;
-  box-shadow: var(--shadow-sm);
-  position: relative;
-  overflow: hidden;
-}
-
-.kpi-box::after {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 3px;
-}
-
-.kpi-box.blue::after { background: var(--blue); }
-.kpi-box.gold::after { background: var(--gold); }
-.kpi-box.green::after { background: var(--green); }
-.kpi-box.red::after { background: var(--red); }
-.kpi-box.navy::after { background: var(--navy); }
-
-.kpi-label {
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--slate-lt);
-  text-transform: uppercase;
-  letter-spacing: .8px;
-  margin-bottom: 8px;
-}
-
-.kpi-value {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--navy);
-  letter-spacing: -1px;
-  line-height: 1;
-}
-
-.kpi-sub {
-  font-size: 11px;
-  color: var(--slate-lt);
-  margin-top: 4px;
-}
-
-/* ── INPUT STYLES ── */
-.input-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
-}
-
-.input-group {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.input-group label {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--slate);
-}
-
-.input-group input,
-.input-group select {
-  padding: 8px 12px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius);
-  font-family: var(--font);
-  font-size: 13px;
-  color: var(--blue);
-  font-weight: 600;
-  background: var(--white);
-  transition: border-color .15s;
-  direction: ltr;
-  text-align: right;
-}
-
-.input-group input:focus,
-.input-group select:focus {
-  outline: none;
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(200,150,42,.12);
-}
-
-.input-group input[type="text"] { direction: rtl; text-align: right; }
-
-.input-hint {
-  font-size: 10.5px;
-  color: var(--slate-lt);
-}
-
-/* ── TABLE STYLES ── */
-.fm-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-
-.fm-table th {
-  background: var(--navy);
-  color: var(--white);
-  padding: 9px 12px;
-  font-size: 11px;
-  font-weight: 700;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.fm-table th:first-child { text-align: right; }
-
-.fm-table td {
-  padding: 7px 12px;
-  border-bottom: 1px solid var(--border);
-  text-align: center;
-  white-space: nowrap;
-}
-
-.fm-table td:first-child { text-align: right; font-weight: 600; }
-
-.fm-table tr:hover td { background: #F8F9FF; }
-
-.fm-table .sec-row td {
-  background: var(--navy2);
-  color: var(--gold-lt);
-  font-weight: 700;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: .5px;
-}
-
-.fm-table .total-row td {
-  background: var(--blue-lt);
-  color: var(--blue);
-  font-weight: 800;
-  border-top: 2px solid var(--blue);
-}
-
-.fm-table .grand-row td {
-  background: var(--navy);
-  color: var(--white);
-  font-weight: 800;
-  font-size: 13px;
-}
-
-.fm-table .highlight-row td { background: var(--gold-pale); }
-.fm-table .pos { color: var(--green); font-weight: 700; }
-.fm-table .neg { color: var(--red); }
-.fm-table .warn { color: var(--amber); font-weight: 700; }
-
-/* ── BADGE ── */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 20px;
-  font-size: 10.5px;
-  font-weight: 700;
-}
-
-.badge-green { background: var(--green-lt); color: var(--green); }
-.badge-red   { background: var(--red-lt);   color: var(--red);   }
-.badge-amber { background: var(--amber-lt); color: var(--amber); }
-.badge-blue  { background: var(--blue-lt);  color: var(--blue);  }
-.badge-gold  { background: var(--gold-pale);color: var(--gold);  }
-
-/* ── SECTION DIVIDER ── */
-.sec-divider {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 20px 0 12px;
-  color: var(--slate);
-  font-size: 11.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.sec-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-}
-
-/* ── EMPTY STATE ── */
-.empty-state {
-  text-align: center;
-  padding: 60px 20px;
-  color: var(--slate-lt);
-}
-
-.empty-state .icon { font-size: 48px; margin-bottom: 16px; }
-.empty-state h3 { font-size: 16px; font-weight: 700; color: var(--slate); margin-bottom: 8px; }
-.empty-state p  { font-size: 13px; line-height: 1.7; }
-
-/* ── MODAL ── */
-.modal-overlay {
-  position: fixed; inset: 0;
-  background: rgba(11,30,61,.55);
-  z-index: 2000;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(2px);
-}
-
-.modal-overlay.open { display: flex; }
-
-.modal {
-  background: var(--white);
-  border-radius: var(--radius-lg);
-  width: 680px;
-  max-width: 95vw;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: var(--shadow-lg);
-}
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 22px;
-  border-bottom: 1px solid var(--border);
-  background: var(--navy);
-  color: var(--white);
-  position: sticky;
-  top: 0;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-}
-
-.modal-header h3 { font-size: 15px; font-weight: 700; }
-
-.modal-close {
-  width: 30px; height: 30px;
-  border-radius: 50%;
-  background: rgba(255,255,255,.15);
-  border: none;
-  cursor: pointer;
-  color: var(--white);
-  font-size: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.modal-body { padding: 22px; }
-.modal-footer {
-  padding: 14px 22px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  background: var(--off-white);
-}
-
-/* ── TOAST ── */
-.toast {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%) translateY(100px);
-  background: var(--navy);
-  color: var(--white);
-  padding: 10px 20px;
-  border-radius: 40px;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: var(--shadow-lg);
-  z-index: 9999;
-  transition: transform .3s cubic-bezier(.34,1.56,.64,1);
-  border: 1px solid var(--gold);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.toast.show { transform: translateX(-50%) translateY(0); }
-
-/* ── AUDIT ── */
-.audit-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 14px;
-  border-radius: var(--radius);
-  margin-bottom: 6px;
-  border: 1px solid transparent;
-}
-
-.audit-row.pass { background: var(--green-lt); border-color: #A7F3D0; }
-.audit-row.fail { background: var(--red-lt);   border-color: #FECACA; }
-.audit-row.warn { background: var(--amber-lt); border-color: #FDE68A; }
-
-/* ── PORTFOLIO SUMMARY ── */
-.portfolio-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
-}
-
-.portfolio-card {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 18px;
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  transition: all .2s;
-  position: relative;
-  overflow: hidden;
-}
-
-.portfolio-card:hover {
-  border-color: var(--gold);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
-.portfolio-card::before {
-  content: '';
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--gold), var(--gold-lt));
-}
-
-/* ── SCROLLBAR ── */
-::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: var(--off-white); }
-::-webkit-scrollbar-thumb { background: #CBD5E0; border-radius: 10px; }
-::-webkit-scrollbar-thumb:hover { background: #A0AEC0; }
-
-/* ── RESPONSIVE ── */
-@media (max-width: 900px) {
-  .sidebar { display: none; }
-}
-</style>
-</head>
-<body>
-
-<!-- HEADER -->
-<header>
-  <div class="logo">
-    <div class="logo-mark">FM</div>
-    <div class="logo-text">
-      <strong>FM Enterprise</strong>
-      <span>Institutional Financial Modeling</span>
-    </div>
-  </div>
-  <div class="header-actions">
-    <span id="active-project-label" style="color:rgba(255,255,255,.6);font-size:12px;"></span>
-    <select id="hdr-currency-toggle" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:white;padding:5px 8px;border-radius:7px;font-size:11px" onchange="toggleCurrency(this.value)"><option value="USD">$ USD</option><option value="EGP">ج EGP</option></select>
-    <div id="hdr-rate-box" style="display:none;align-items:center;gap:4px"><span style="color:rgba(255,255,255,.6);font-size:11px">1$=</span><input type="number" id="hdr-rate" value="50" min="1" max="200" style="width:55px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:white;padding:4px 6px;border-radius:6px;font-size:11px;text-align:center" onchange="STATE.usd_to_egp=+this.value;renderContent()"><span style="color:rgba(255,255,255,.6);font-size:11px">ج</span></div>
-    <button class="btn btn-ghost" style="font-size:11px" onclick="toggleLang()"><span id="lang-btn-label">EN</span></button>
-    <button class="btn btn-ghost" onclick="showAudit()">✓ Audit</button>
-    <button class="btn btn-gold" onclick="exportExcel()">⬇ Export Excel</button>
-    <button class="btn btn-ghost" onclick="openNewProject()">+ مشروع جديد</button>
-  </div>
-</header>
-
-<!-- APP LAYOUT -->
-<div class="app">
-
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
-    <div class="sidebar-top">
-      <h3>المحفظة</h3>
-      <button class="btn btn-gold" style="padding:5px 10px;font-size:11px;" onclick="openNewProject()">+</button>
-    </div>
-    <div class="projects-list" id="projects-list">
-      <!-- Projects rendered here -->
-    </div>
-  </aside>
-
-  <!-- MAIN -->
-  <main class="main">
-    <nav class="tabs" id="main-tabs">
-      <div class="tab active" data-tab="portfolio" onclick="switchTab('portfolio')">🏛 المحفظة</div>
-      <div class="tab" data-tab="setup" onclick="switchTab('setup')">⚙ المدخلات</div>
-      <div class="tab" data-tab="capex" onclick="switchTab('capex')">🏗 التكلفة الاستثمارية</div>
-      <div class="tab" data-tab="financing" onclick="switchTab('financing')">🏦 التمويل</div>
-      <div class="tab" data-tab="usali" onclick="switchTab('usali')">📊 USALI</div>
-      <div class="tab" data-tab="debt" onclick="switchTab('debt')">📋 جدول الدين</div>
-      <div class="tab" data-tab="statements" onclick="switchTab('statements')">📑 القوائم المالية</div>
-      <div class="tab" data-tab="banking" onclick="switchTab('banking')">🏛 Banking Module</div>
-      <div class="tab" data-tab="valuation" onclick="switchTab('valuation')">💰 التقييم</div>
-      <div class="tab" data-tab="dashboard" onclick="switchTab('dashboard')">📈 Dashboard</div>
-      <div class="tab" data-tab="credit" onclick="switchTab('credit')">🎯 تحليل الائتمان</div>
-    </nav>
-    <div class="content" id="main-content">
-      <!-- Content rendered dynamically -->
-    </div>
-  </main>
-</div>
-
-<!-- NEW PROJECT MODAL -->
-<div class="modal-overlay" id="new-project-modal">
-  <div class="modal">
-    <div class="modal-header">
-      <h3>✦ مشروع جديد — FM Enterprise</h3>
-      <button class="modal-close" onclick="closeModal('new-project-modal')">×</button>
-    </div>
-    <div class="modal-body">
-      <div class="sec-divider">بيانات المشروع</div>
-      <div class="input-grid">
-        <div class="input-group">
-          <label>اسم المشروع *</label>
-          <input type="text" id="np-name" placeholder="مثال: فندق ريكسوس ماجاويش">
-        </div>
-        <div class="input-group">
-          <label>الموقع</label>
-          <input type="text" id="np-location" placeholder="القاهرة، مصر">
-        </div>
-        <div class="input-group">
-          <label>نوع المشروع</label>
-          <select id="np-type">
-            <option value="hotel">🏨 فندق</option>
-            <option value="resort">🌴 منتجع</option>
-            <option value="mixed">🏢 متعدد الاستخدامات</option>
-            <option value="commercial">🏬 تجاري</option>
-            <option value="residential">🏠 سكني</option>
-            <option value="renovation">🔨 تجديد / إعادة تطوير</option>
-          </select>
-        </div>
-        <div class="input-group">
-          <label>العملة</label>
-          <select id="np-currency">
-            <option value="USD">USD — دولار أمريكي</option>
-            <option value="EGP">EGP — جنيه مصري</option>
-            <option value="SAR">SAR — ريال سعودي</option>
-            <option value="AED">AED — درهم إماراتي</option>
-            <option value="EUR">EUR — يورو</option>
-          </select>
-        </div>
-        <div class="input-group">
-          <label>المشغّل / العلامة</label>
-          <input type="text" id="np-operator" placeholder="Rixos / Marriott / ...">
-        </div>
-        <div class="input-group">
-          <label>عدد الغرف (Keys)</label>
-          <input type="number" id="np-keys" value="505" min="1">
-        </div>
-        <div class="input-group">
-          <label>سنة الافتتاح</label>
-          <input type="number" id="np-opening" value="2027" min="2024" max="2040">
-        </div>
-        <div class="input-group">
-          <label>مدة التشغيل (سنوات)</label>
-          <input type="number" id="np-years" value="10" min="5" max="25">
-        </div>
-      </div>
-
-      <div class="sec-divider">إعدادات الإيرادات</div>
-      <div class="input-grid">
-        <div class="input-group">
-          <label>Net ADR سنة 1 (بالعملة)</label>
-          <input type="number" id="np-adr" value="300" min="50">
-          <span class="input-hint">متوسط السعر الصافي للغرفة / ليلة</span>
-        </div>
-        <div class="input-group">
-          <label>معدل نمو ADR سنوي (%)</label>
-          <input type="number" id="np-adr-growth" value="3" min="0" max="20">
-        </div>
-        <div class="input-group">
-          <label>الإشغال سنة 1 (%)</label>
-          <input type="number" id="np-occ1" value="60" min="20" max="100">
-        </div>
-        <div class="input-group">
-          <label>الإشغال المستقر (%)</label>
-          <input type="number" id="np-occ-stab" value="80" min="20" max="100">
-          <span class="input-hint">يُحقق من سنة 4</span>
-        </div>
-        <div class="input-group">
-          <label>F&B (% من إيراد الغرف)</label>
-          <input type="number" id="np-fb" value="30" min="0" max="100">
-        </div>
-        <div class="input-group">
-          <label>إيرادات أخرى (% من الغرف)</label>
-          <input type="number" id="np-other-rev" value="10" min="0" max="50">
-        </div>
-      </div>
-
-      <div class="sec-divider">هيكل التكاليف</div>
-      <div class="input-grid">
-        <div class="input-group">
-          <label>تكلفة قسم الغرف (% من إيراد الغرف)</label>
-          <input type="number" id="np-room-cost" value="20" min="5" max="50">
-        </div>
-        <div class="input-group">
-          <label>تكلفة F&B (% من إيراد F&B)</label>
-          <input type="number" id="np-fb-cost" value="65" min="20" max="90">
-        </div>
-        <div class="input-group">
-          <label>الرواتب (% من إجمالي الإيرادات)</label>
-          <input type="number" id="np-payroll" value="18" min="5" max="40">
-        </div>
-        <div class="input-group">
-          <label>الإدارة والعمومية (%)</label>
-          <input type="number" id="np-admin" value="6" min="1" max="20">
-        </div>
-        <div class="input-group">
-          <label>المبيعات والتسويق (%)</label>
-          <input type="number" id="np-sm" value="5" min="1" max="20">
-        </div>
-        <div class="input-group">
-          <label>الطاقة والمرافق (%)</label>
-          <input type="number" id="np-util" value="4" min="1" max="15">
-        </div>
-        <div class="input-group">
-          <label>الصيانة (%)</label>
-          <input type="number" id="np-repair" value="3" min="1" max="10">
-        </div>
-        <div class="input-group">
-          <label>رسوم الإدارة (% من الإيرادات)</label>
-          <input type="number" id="np-mgmt" value="4" min="0" max="10">
-        </div>
-        <div class="input-group">
-          <label>احتياطي FF&E (% من الإيرادات)</label>
-          <input type="number" id="np-reserve" value="4" min="0" max="10">
-        </div>
-        <div class="input-group">
-          <label>ضريبة الدخل (%)</label>
-          <input type="number" id="np-tax" value="22.5" min="0" max="50">
-        </div>
-      </div>
-
-      <div class="sec-divider">التكلفة الاستثمارية ($M)</div>
-      <div class="input-grid">
-        <div class="input-group">
-          <label>الأعمال المدنية والبنية التحتية</label>
-          <input type="number" id="np-civil" value="58" min="0">
-        </div>
-        <div class="input-group">
-          <label>الميكانيكا والكهرباء (MEP)</label>
-          <input type="number" id="np-mep" value="35" min="0">
-        </div>
-        <div class="input-group">
-          <label>التشطيبات والديكور</label>
-          <input type="number" id="np-finish" value="42" min="0">
-        </div>
-        <div class="input-group">
-          <label>FF&E و OS&E</label>
-          <input type="number" id="np-ffe" value="12" min="0">
-        </div>
-        <div class="input-group">
-          <label>التصميم والاستشارات</label>
-          <input type="number" id="np-design" value="8.5" min="0">
-        </div>
-        <div class="input-group">
-          <label>الطوارئ والاحتياطي</label>
-          <input type="number" id="np-cont" value="5" min="0">
-        </div>
-      </div>
-
-      <div class="sec-divider">هيكل التمويل</div>
-      <div class="input-grid">
-        <div class="input-group">
-          <label>حصة الملاك من إجمالي الاستثمار (%)</label>
-          <input type="number" id="np-equity-pct" value="25" min="5" max="95">
-          <span class="input-hint">إجمالي الاستثمار = الإنشاء + IDC</span>
-        </div>
-        <div class="input-group">
-          <label>معدل SOFR الأساسي (%)</label>
-          <input type="number" id="np-sofr" value="5.25" min="0" max="15" step="0.25">
-        </div>
-        <div class="input-group">
-          <label>هامش البنك (Spread) (%)</label>
-          <input type="number" id="np-spread" value="2.25" min="0" max="10" step="0.25">
-        </div>
-        <div class="input-group">
-          <label>مدة القرض (سنوات)</label>
-          <input type="number" id="np-tenor" value="8" min="3" max="25">
-        </div>
-        <div class="input-group">
-          <label>فترة السماح (سنوات)</label>
-          <input type="number" id="np-grace" value="2" min="0" max="5">
-        </div>
-        <div class="input-group">
-          <label>نسبة القسط نص سنوي (% من أصل الدين)</label>
-          <input type="number" id="np-repay" value="8.33" min="1" max="50" step="0.01">
-          <span class="input-hint">الفترة الأخيرة تسدد الرصيد كاملاً</span>
-        </div>
-        <div class="input-group">
-          <label>نسبة الصرف الفصلي (% في كل ربع)</label>
-          <input type="number" id="np-drawdown" value="12.5" min="5" max="50">
-          <span class="input-hint">8 أرباع × 12.5% = 100%</span>
-        </div>
-        <div class="input-group">
-          <label>تردد السداد (Repayment Frequency)</label>
-          <select id="np-freq">
-            <option value="semi">نص سنوي (Semi-Annual) — الأكثر شيوعاً</option>
-            <option value="quarterly">ربع سنوي (Quarterly)</option>
-            <option value="annual">سنوي (Annual)</option>
-          </select>
-          <span class="input-hint">يؤثر على جدول السداد وحساب DSCR</span>
-        </div>
-        <div class="input-group">
-          <label>عملة العرض</label>
-          <select id="np-disp-currency">
-            <option value="USD">$ USD — دولار أمريكي</option>
-            <option value="EGP">ج EGP — جنيه مصري</option>
-          </select>
-        </div>
-        <div class="input-group">
-          <label>مدة الإنشاء (سنوات)</label>
-          <input type="number" id="np-const-yrs" value="2" min="1" max="5">
-          <span class="input-hint">يؤثر على خط زمني الميزانية</span>
-        </div>
-        <div class="input-group">
-          <label>Target DSCR (×)</label>
-          <input type="number" id="np-dscr" value="1.20" min="1" max="3" step="0.05">
-        </div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-outline" onclick="closeModal('new-project-modal')">إلغاء</button>
-      <button class="btn btn-gold" onclick="createProject()">✦ إنشاء المشروع</button>
-    </div>
-  </div>
-</div>
-
-<!-- AUDIT MODAL -->
-<div class="mod
 <script>
-document.addEventListener("DOMContentLoaded", function() {
+
 
 // ═══════════════════════════════════════════════════════════════════
 // FM ENTERPRISE — Core Engine
@@ -3944,7 +2979,975 @@ window.addEventListener('click', e => {
 
 initDemo();
 
-});
+
+
 </script>
+
+<style>
+/* ═══════════════════════════════════════════════════════════
+   FM ENTERPRISE — Design System
+   Palette: Midnight Navy + Warm Gold + Slate + Off-white
+   Typography: System UI stack with deliberate weight play
+   Signature: The vertical gold rule marking active state
+═══════════════════════════════════════════════════════════ */
+:root {
+  --navy:      #0B1E3D;
+  --navy2:     #142847;
+  --navy3:     #1C3461;
+  --gold:      #C8962A;
+  --gold-lt:   #E8B84B;
+  --gold-pale: #FDF4E0;
+  --slate:     #4A5568;
+  --slate-lt:  #718096;
+  --off-white: #F7F8FA;
+  --white:     #FFFFFF;
+  --border:    #E2E8F0;
+  --green:     #1A6B45;
+  --green-lt:  #D1FAE5;
+  --red:       #9B1C1C;
+  --red-lt:    #FEE2E2;
+  --amber:     #92400E;
+  --amber-lt:  #FEF3C7;
+  --blue:      #1E40AF;
+  --blue-lt:   #DBEAFE;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.14);
+  --radius:    8px;
+  --radius-lg: 14px;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--off-white);
+  color: var(--navy);
+  min-height: 100vh;
+  direction: rtl;
+  font-size: 13px;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--navy);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  height: 58px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: var(--shadow-md);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-mark {
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--navy);
+  letter-spacing: -1px;
+}
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.logo-text strong {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  color: var(--white);
+}
+
+.logo-text span {
+  font-size: 10px;
+  color: rgba(255,255,255,.55);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius);
+  border: none;
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: all .15s;
+  white-space: nowrap;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+  color: var(--navy);
+}
+
+.btn-gold:hover { opacity: .9; transform: translateY(-1px); }
+
+.btn-ghost {
+  background: rgba(255,255,255,.1);
+  color: var(--white);
+  border: 1px solid rgba(255,255,255,.2);
+}
+
+.btn-ghost:hover { background: rgba(255,255,255,.18); }
+
+.btn-outline {
+  background: var(--white);
+  color: var(--navy);
+  border: 1.5px solid var(--border);
+}
+
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+.btn-danger {
+  background: var(--red-lt);
+  color: var(--red);
+  border: 1px solid #FECACA;
+}
+
+.btn-danger:hover { background: #FEE2E2; }
+
+/* ── LAYOUT ── */
+.app {
+  display: flex;
+  height: calc(100vh - 58px);
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 260px;
+  background: var(--white);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.sidebar-top {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-top h3 {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--slate);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.projects-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.project-item {
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all .15s;
+  border: 1.5px solid transparent;
+  position: relative;
+}
+
+.project-item:hover { background: var(--off-white); }
+
+.project-item.active {
+  background: var(--gold-pale);
+  border-color: var(--gold);
+}
+
+.project-item.active::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  background: var(--gold);
+  border-radius: 0 0 0 3px;
+}
+
+.project-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.project-meta { flex: 1; min-width: 0; }
+.project-meta strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.project-meta span {
+  font-size: 11px;
+  color: var(--slate-lt);
+}
+
+/* ── MAIN CONTENT ── */
+.main {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.tab {
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--slate-lt);
+  white-space: nowrap;
+  border-bottom: 2.5px solid transparent;
+  transition: all .15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab:hover { color: var(--navy); }
+.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+/* ── CONTENT AREA ── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(to bottom, var(--white), #FAFBFC);
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title::before {
+  content: '';
+  width: 4px;
+  height: 16px;
+  background: var(--gold);
+  border-radius: 2px;
+}
+
+.card-body { padding: 18px; }
+
+/* ── KPI GRID ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpi-box {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-box::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.kpi-box.blue::after { background: var(--blue); }
+.kpi-box.gold::after { background: var(--gold); }
+.kpi-box.green::after { background: var(--green); }
+.kpi-box.red::after { background: var(--red); }
+.kpi-box.navy::after { background: var(--navy); }
+
+.kpi-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--slate-lt);
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  margin-bottom: 8px;
+}
+
+.kpi-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: -1px;
+  line-height: 1;
+}
+
+.kpi-sub {
+  font-size: 11px;
+  color: var(--slate-lt);
+  margin-top: 4px;
+}
+
+/* ── INPUT STYLES ── */
+.input-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.input-group label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--slate);
+}
+
+.input-group input,
+.input-group select {
+  padding: 8px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--blue);
+  font-weight: 600;
+  background: var(--white);
+  transition: border-color .15s;
+  direction: ltr;
+  text-align: right;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(200,150,42,.12);
+}
+
+.input-group input[type="text"] { direction: rtl; text-align: right; }
+
+.input-hint {
+  font-size: 10.5px;
+  color: var(--slate-lt);
+}
+
+/* ── TABLE STYLES ── */
+.fm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.fm-table th {
+  background: var(--navy);
+  color: var(--white);
+  padding: 9px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.fm-table th:first-child { text-align: right; }
+
+.fm-table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.fm-table td:first-child { text-align: right; font-weight: 600; }
+
+.fm-table tr:hover td { background: #F8F9FF; }
+
+.fm-table .sec-row td {
+  background: var(--navy2);
+  color: var(--gold-lt);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.fm-table .total-row td {
+  background: var(--blue-lt);
+  color: var(--blue);
+  font-weight: 800;
+  border-top: 2px solid var(--blue);
+}
+
+.fm-table .grand-row td {
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.fm-table .highlight-row td { background: var(--gold-pale); }
+.fm-table .pos { color: var(--green); font-weight: 700; }
+.fm-table .neg { color: var(--red); }
+.fm-table .warn { color: var(--amber); font-weight: 700; }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.badge-green { background: var(--green-lt); color: var(--green); }
+.badge-red   { background: var(--red-lt);   color: var(--red);   }
+.badge-amber { background: var(--amber-lt); color: var(--amber); }
+.badge-blue  { background: var(--blue-lt);  color: var(--blue);  }
+.badge-gold  { background: var(--gold-pale);color: var(--gold);  }
+
+/* ── SECTION DIVIDER ── */
+.sec-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 12px;
+  color: var(--slate);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.sec-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--slate-lt);
+}
+
+.empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+.empty-state h3 { font-size: 16px; font-weight: 700; color: var(--slate); margin-bottom: 8px; }
+.empty-state p  { font-size: 13px; line-height: 1.7; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(11,30,61,.55);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  width: 680px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--navy);
+  color: var(--white);
+  position: sticky;
+  top: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.modal-header h3 { font-size: 15px; font-weight: 700; }
+
+.modal-close {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  border: none;
+  cursor: pointer;
+  color: var(--white);
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-body { padding: 22px; }
+.modal-footer {
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  background: var(--off-white);
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--navy);
+  color: var(--white);
+  padding: 10px 20px;
+  border-radius: 40px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  z-index: 9999;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  border: 1px solid var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── AUDIT ── */
+.audit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  margin-bottom: 6px;
+  border: 1px solid transparent;
+}
+
+.audit-row.pass { background: var(--green-lt); border-color: #A7F3D0; }
+.audit-row.fail { background: var(--red-lt);   border-color: #FECACA; }
+.audit-row.warn { background: var(--amber-lt); border-color: #FDE68A; }
+
+/* ── PORTFOLIO SUMMARY ── */
+.portfolio-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.portfolio-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.portfolio-card:hover {
+  border-color: var(--gold);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.portfolio-card::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--off-white); }
+::-webkit-scrollbar-thumb { background: #CBD5E0; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #A0AEC0; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-mark">FM</div>
+    <div class="logo-text">
+      <strong>FM Enterprise</strong>
+      <span>Institutional Financial Modeling</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span id="active-project-label" style="color:rgba(255,255,255,.6);font-size:12px;"></span>
+    <select id="hdr-currency-toggle" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:white;padding:5px 8px;border-radius:7px;font-size:11px" onchange="toggleCurrency(this.value)"><option value="USD">$ USD</option><option value="EGP">ج EGP</option></select>
+    <div id="hdr-rate-box" style="display:none;align-items:center;gap:4px"><span style="color:rgba(255,255,255,.6);font-size:11px">1$=</span><input type="number" id="hdr-rate" value="50" min="1" max="200" style="width:55px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:white;padding:4px 6px;border-radius:6px;font-size:11px;text-align:center" onchange="STATE.usd_to_egp=+this.value;renderContent()"><span style="color:rgba(255,255,255,.6);font-size:11px">ج</span></div>
+    <button class="btn btn-ghost" style="font-size:11px" onclick="toggleLang()"><span id="lang-btn-label">EN</span></button>
+    <button class="btn btn-ghost" onclick="showAudit()">✓ Audit</button>
+    <button class="btn btn-gold" onclick="exportExcel()">⬇ Export Excel</button>
+    <button class="btn btn-ghost" onclick="openNewProject()">+ مشروع جديد</button>
+  </div>
+</header>
+
+<!-- APP LAYOUT -->
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <h3>المحفظة</h3>
+      <button class="btn btn-gold" style="padding:5px 10px;font-size:11px;" onclick="openNewProject()">+</button>
+    </div>
+    <div class="projects-list" id="projects-list">
+      <!-- Projects rendered here -->
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <nav class="tabs" id="main-tabs">
+      <div class="tab active" data-tab="portfolio" onclick="switchTab('portfolio')">🏛 المحفظة</div>
+      <div class="tab" data-tab="setup" onclick="switchTab('setup')">⚙ المدخلات</div>
+      <div class="tab" data-tab="capex" onclick="switchTab('capex')">🏗 التكلفة الاستثمارية</div>
+      <div class="tab" data-tab="financing" onclick="switchTab('financing')">🏦 التمويل</div>
+      <div class="tab" data-tab="usali" onclick="switchTab('usali')">📊 USALI</div>
+      <div class="tab" data-tab="debt" onclick="switchTab('debt')">📋 جدول الدين</div>
+      <div class="tab" data-tab="statements" onclick="switchTab('statements')">📑 القوائم المالية</div>
+      <div class="tab" data-tab="banking" onclick="switchTab('banking')">🏛 Banking Module</div>
+      <div class="tab" data-tab="valuation" onclick="switchTab('valuation')">💰 التقييم</div>
+      <div class="tab" data-tab="dashboard" onclick="switchTab('dashboard')">📈 Dashboard</div>
+      <div class="tab" data-tab="credit" onclick="switchTab('credit')">🎯 تحليل الائتمان</div>
+    </nav>
+    <div class="content" id="main-content">
+      <!-- Content rendered dynamically -->
+    </div>
+  </main>
+</div>
+
+<!-- NEW PROJECT MODAL -->
+<div class="modal-overlay" id="new-project-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✦ مشروع جديد — FM Enterprise</h3>
+      <button class="modal-close" onclick="closeModal('new-project-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="sec-divider">بيانات المشروع</div>
+      <div class="input-grid">
+        <div class="input-group">
+          <label>اسم المشروع *</label>
+          <input type="text" id="np-name" placeholder="مثال: فندق ريكسوس ماجاويش">
+        </div>
+        <div class="input-group">
+          <label>الموقع</label>
+          <input type="text" id="np-location" placeholder="القاهرة، مصر">
+        </div>
+        <div class="input-group">
+          <label>نوع المشروع</label>
+          <select id="np-type">
+            <option value="hotel">🏨 فندق</option>
+            <option value="resort">🌴 منتجع</option>
+            <option value="mixed">🏢 متعدد الاستخدامات</option>
+            <option value="commercial">🏬 تجاري</option>
+            <option value="residential">🏠 سكني</option>
+            <option value="renovation">🔨 تجديد / إعادة تطوير</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>العملة</label>
+          <select id="np-currency">
+            <option value="USD">USD — دولار أمريكي</option>
+            <option value="EGP">EGP — جنيه مصري</option>
+            <option value="SAR">SAR — ريال سعودي</option>
+            <option value="AED">AED — درهم إماراتي</option>
+            <option value="EUR">EUR — يورو</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>المشغّل / العلامة</label>
+          <input type="text" id="np-operator" placeholder="Rixos / Marriott / ...">
+        </div>
+        <div class="input-group">
+          <label>عدد الغرف (Keys)</label>
+          <input type="number" id="np-keys" value="505" min="1">
+        </div>
+        <div class="input-group">
+          <label>سنة الافتتاح</label>
+          <input type="number" id="np-opening" value="2027" min="2024" max="2040">
+        </div>
+        <div class="input-group">
+          <label>مدة التشغيل (سنوات)</label>
+          <input type="number" id="np-years" value="10" min="5" max="25">
+        </div>
+      </div>
+
+      <div class="sec-divider">إعدادات الإيرادات</div>
+      <div class="input-grid">
+        <div class="input-group">
+          <label>Net ADR سنة 1 (بالعملة)</label>
+          <input type="number" id="np-adr" value="300" min="50">
+          <span class="input-hint">متوسط السعر الصافي للغرفة / ليلة</span>
+        </div>
+        <div class="input-group">
+          <label>معدل نمو ADR سنوي (%)</label>
+          <input type="number" id="np-adr-growth" value="3" min="0" max="20">
+        </div>
+        <div class="input-group">
+          <label>الإشغال سنة 1 (%)</label>
+          <input type="number" id="np-occ1" value="60" min="20" max="100">
+        </div>
+        <div class="input-group">
+          <label>الإشغال المستقر (%)</label>
+          <input type="number" id="np-occ-stab" value="80" min="20" max="100">
+          <span class="input-hint">يُحقق من سنة 4</span>
+        </div>
+        <div class="input-group">
+          <label>F&B (% من إيراد الغرف)</label>
+          <input type="number" id="np-fb" value="30" min="0" max="100">
+        </div>
+        <div class="input-group">
+          <label>إيرادات أخرى (% من الغرف)</label>
+          <input type="number" id="np-other-rev" value="10" min="0" max="50">
+        </div>
+      </div>
+
+      <div class="sec-divider">هيكل التكاليف</div>
+      <div class="input-grid">
+        <div class="input-group">
+          <label>تكلفة قسم الغرف (% من إيراد الغرف)</label>
+          <input type="number" id="np-room-cost" value="20" min="5" max="50">
+        </div>
+        <div class="input-group">
+          <label>تكلفة F&B (% من إيراد F&B)</label>
+          <input type="number" id="np-fb-cost" value="65" min="20" max="90">
+        </div>
+        <div class="input-group">
+          <label>الرواتب (% من إجمالي الإيرادات)</label>
+          <input type="number" id="np-payroll" value="18" min="5" max="40">
+        </div>
+        <div class="input-group">
+          <label>الإدارة والعمومية (%)</label>
+          <input type="number" id="np-admin" value="6" min="1" max="20">
+        </div>
+        <div class="input-group">
+          <label>المبيعات والتسويق (%)</label>
+          <input type="number" id="np-sm" value="5" min="1" max="20">
+        </div>
+        <div class="input-group">
+          <label>الطاقة والمرافق (%)</label>
+          <input type="number" id="np-util" value="4" min="1" max="15">
+        </div>
+        <div class="input-group">
+          <label>الصيانة (%)</label>
+          <input type="number" id="np-repair" value="3" min="1" max="10">
+        </div>
+        <div class="input-group">
+          <label>رسوم الإدارة (% من الإيرادات)</label>
+          <input type="number" id="np-mgmt" value="4" min="0" max="10">
+        </div>
+        <div class="input-group">
+          <label>احتياطي FF&E (% من الإيرادات)</label>
+          <input type="number" id="np-reserve" value="4" min="0" max="10">
+        </div>
+        <div class="input-group">
+          <label>ضريبة الدخل (%)</label>
+          <input type="number" id="np-tax" value="22.5" min="0" max="50">
+        </div>
+      </div>
+
+      <div class="sec-divider">التكلفة الاستثمارية ($M)</div>
+      <div class="input-grid">
+        <div class="input-group">
+          <label>الأعمال المدنية والبنية التحتية</label>
+          <input type="number" id="np-civil" value="58" min="0">
+        </div>
+        <div class="input-group">
+          <label>الميكانيكا والكهرباء (MEP)</label>
+          <input type="number" id="np-mep" value="35" min="0">
+        </div>
+        <div class="input-group">
+          <label>التشطيبات والديكور</label>
+          <input type="number" id="np-finish" value="42" min="0">
+        </div>
+        <div class="input-group">
+          <label>FF&E و OS&E</label>
+          <input type="number" id="np-ffe" value="12" min="0">
+        </div>
+        <div class="input-group">
+          <label>التصميم والاستشارات</label>
+          <input type="number" id="np-design" value="8.5" min="0">
+        </div>
+        <div class="input-group">
+          <label>الطوارئ والاحتياطي</label>
+          <input type="number" id="np-cont" value="5" min="0">
+        </div>
+      </div>
+
+      <div class="sec-divider">هيكل التمويل</div>
+      <div class="input-grid">
+        <div class="input-group">
+          <label>حصة الملاك من إجمالي الاستثمار (%)</label>
+          <input type="number" id="np-equity-pct" value="25" min="5" max="95">
+          <span class="input-hint">إجمالي الاستثمار = الإنشاء + IDC</span>
+        </div>
+        <div class="input-group">
+          <label>معدل SOFR الأساسي (%)</label>
+          <input type="number" id="np-sofr" value="5.25" min="0" max="15" step="0.25">
+        </div>
+        <div class="input-group">
+          <label>هامش البنك (Spread) (%)</label>
+          <input type="number" id="np-spread" value="2.25" min="0" max="10" step="0.25">
+        </div>
+        <div class="input-group">
+          <label>مدة القرض (سنوات)</label>
+          <input type="number" id="np-tenor" value="8" min="3" max="25">
+        </div>
+        <div class="input-group">
+          <label>فترة السماح (سنوات)</label>
+          <input type="number" id="np-grace" value="2" min="0" max="5">
+        </div>
+        <div class="input-group">
+          <label>نسبة القسط نص سنوي (% من أصل الدين)</label>
+          <input type="number" id="np-repay" value="8.33" min="1" max="50" step="0.01">
+          <span class="input-hint">الفترة الأخيرة تسدد الرصيد كاملاً</span>
+        </div>
+        <div class="input-group">
+          <label>نسبة الصرف الفصلي (% في كل ربع)</label>
+          <input type="number" id="np-drawdown" value="12.5" min="5" max="50">
+          <span class="input-hint">8 أرباع × 12.5% = 100%</span>
+        </div>
+        <div class="input-group">
+          <label>تردد السداد (Repayment Frequency)</label>
+          <select id="np-freq">
+            <option value="semi">نص سنوي (Semi-Annual) — الأكثر شيوعاً</option>
+            <option value="quarterly">ربع سنوي (Quarterly)</option>
+            <option value="annual">سنوي (Annual)</option>
+          </select>
+          <span class="input-hint">يؤثر على جدول السداد وحساب DSCR</span>
+        </div>
+        <div class="input-group">
+          <label>عملة العرض</label>
+          <select id="np-disp-currency">
+            <option value="USD">$ USD — دولار أمريكي</option>
+            <option value="EGP">ج EGP — جنيه مصري</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>مدة الإنشاء (سنوات)</label>
+          <input type="number" id="np-const-yrs" value="2" min="1" max="5">
+          <span class="input-hint">يؤثر على خط زمني الميزانية</span>
+        </div>
+        <div class="input-group">
+          <label>Target DSCR (×)</label>
+          <input type="number" id="np-dscr" value="1.20" min="1" max="3" step="0.05">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('new-project-modal')">إلغاء</button>
+      <button class="btn btn-gold" onclick="createProject()">✦ إنشاء المشروع</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUDIT MODAL -->
+<div class="mod
+
 </body>
 </html>
