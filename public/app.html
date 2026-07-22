@@ -2250,6 +2250,239 @@ function updateBSItemVal(id, catKey, idx, yr_idx, val) {
 }
 
 
+
+// ─── OPENING BALANCE SHEET TAB ─────────────────────────────────
+function renderBSOpening(p, c) {
+  const bo  = p.bs_opening || {};
+  const N   = p.years;
+  const YRS = c.usali.map(u => u.yr);
+  const sum = arr => arr.reduce((a,b)=>a+(b||0),0);
+
+  // ── Category definitions ─────────────────────────────────────
+  const CATS = [
+    { key:'oc_nca_items', label:'أصول غير متداولة (Non-Current Assets)',
+      nature:'أصول', color:'var(--blue)',   bg:'var(--blue-lt)',   icon:'🏗' },
+    { key:'oc_ca_items',  label:'أصول متداولة (Current Assets)',
+      nature:'أصول', color:'var(--blue)',   bg:'#EFF6FF',          icon:'💵' },
+    { key:'oc_ncl_items', label:'التزامات غير متداولة (Non-Current Liabilities)',
+      nature:'التزامات', color:'var(--red)', bg:'var(--red-lt)',   icon:'🏦' },
+    { key:'oc_cl_items',  label:'التزامات متداولة (Current Liabilities)',
+      nature:'التزامات', color:'var(--red)', bg:'#FEF2F2',         icon:'⚡' },
+    { key:'oc_eq_items',  label:'حقوق الملكية (Equity)',
+      nature:'حقوق ملكية', color:'var(--green)', bg:'var(--green-lt)', icon:'✦' },
+  ];
+
+  // ── Compute totals ───────────────────────────────────────────
+  const getItems  = (key) => bo[key] || [];
+  const getTotal  = (key, yr_idx) =>
+    getItems(key).reduce((s,it)=>s+(it.vals&&it.vals[yr_idx]!=null?+it.vals[yr_idx]:0),0);
+
+  // Assets, Liabilities, Equity totals per year
+  const tot_assets = YRS.map((_,i) =>
+    getTotal('oc_nca_items',i) + getTotal('oc_ca_items',i));
+  const tot_liab   = YRS.map((_,i) =>
+    getTotal('oc_ncl_items',i) + getTotal('oc_cl_items',i));
+  const tot_equity = YRS.map((_,i) => getTotal('oc_eq_items',i));
+  const tot_le     = YRS.map((_,i) => tot_liab[i] + tot_equity[i]);
+  const bs_diff    = YRS.map((_,i) => Math.round((tot_assets[i]-tot_le[i])*100)/100);
+  const all_ok     = bs_diff.every(v=>Math.abs(v)<0.01);
+
+  // ── Summary KPIs ─────────────────────────────────────────────
+  const kpi_html = `
+  <div class="kpi-grid">
+    <div class="kpi-box blue">
+      <div class="kpi-label">إجمالي الأصول (Y1)</div>
+      <div class="kpi-value">${fM(tot_assets[0])}</div>
+    </div>
+    <div class="kpi-box" style="background:var(--red-lt);border-color:#FECACA">
+      <div class="kpi-label" style="color:var(--red)">إجمالي الالتزامات (Y1)</div>
+      <div class="kpi-value" style="color:var(--red)">${fM(tot_liab[0])}</div>
+    </div>
+    <div class="kpi-box green">
+      <div class="kpi-label">إجمالي حقوق الملكية (Y1)</div>
+      <div class="kpi-value">${fM(tot_equity[0])}</div>
+    </div>
+    <div class="kpi-box ${all_ok?'green':'gold'}">
+      <div class="kpi-label">فحص التوازن</div>
+      <div class="kpi-value" style="font-size:18px">${all_ok?'✓ متوازن':'⚠ فرق'}</div>
+    </div>
+  </div>`;
+
+  // ── Table header ─────────────────────────────────────────────
+  const tbl_hdr = `<thead><tr>
+    <th style="text-align:right;min-width:60px">الطبيعة</th>
+    <th style="text-align:right;min-width:200px">اسم الحساب</th>
+    ${YRS.map(y=>`<th>${y}</th>`).join('')}
+    <th style="background:var(--navy2)">الإجمالي</th>
+    <th>الإجراء</th>
+  </tr></thead>`;
+
+  // ── Category rows ─────────────────────────────────────────────
+  const cat_rows_html = CATS.map(cat => {
+    const items = getItems(cat.key);
+    return `
+    <!-- ── ${cat.label} ── -->
+    <tr style="background:${cat.bg}">
+      <td colspan="${N+3}" style="font-weight:700;color:${cat.color};padding:8px 12px;font-size:12px">
+        ${cat.icon} ${cat.label}
+      </td>
+    </tr>
+    ${items.map((it,ii) => `
+    <tr>
+      <td>
+        <span style="display:inline-block;padding:2px 8px;border-radius:12px;font-size:10px;
+          font-weight:700;background:${cat.bg};color:${cat.color};white-space:nowrap">
+          ${cat.nature}
+        </span>
+      </td>
+      <td>
+        <input type="text" value="${it.label}"
+          style="width:100%;padding:4px 8px;border:1.5px solid var(--border);
+                 border-radius:6px;font-family:var(--font);font-size:12px"
+          onchange="updateBSItemLabel('${p.id}','${cat.key}',${ii},this.value)">
+      </td>
+      ${YRS.map((yr,yi)=>`
+      <td>
+        <input type="number" value="${it.vals&&it.vals[yi]!=null?it.vals[yi]:0}" step="0.1"
+          style="width:75px;padding:3px 6px;border:1.5px solid var(--border);
+                 border-radius:6px;font-size:11px;text-align:center;
+                 color:${cat.color};font-weight:600"
+          onchange="updateBSItemVal('${p.id}','${cat.key}',${ii},${yi},+this.value);renderContent()">
+      </td>`).join('')}
+      <td style="color:${cat.color};font-weight:700">${fM(sum(it.vals||[]))}</td>
+      <td>
+        <button class="btn btn-danger" style="padding:3px 8px;font-size:10px"
+          onclick="removeBSItem('${p.id}','${cat.key}',${ii});renderContent()">✕</button>
+      </td>
+    </tr>`).join('')}
+    <tr style="background:${cat.bg}">
+      <td colspan="2" style="text-align:center">
+        <button class="btn btn-outline" style="font-size:11px;padding:4px 12px"
+          onclick="addBSItem('${p.id}','${cat.key}');renderContent()">
+          + إضافة حساب ${cat.nature === 'أصول' ? 'أصل' : cat.nature === 'التزامات' ? 'التزام' : 'بند'}
+        </button>
+      </td>
+      ${YRS.map(()=>'<td></td>').join('')}
+      <td style="font-weight:800;color:${cat.color}">
+        ${fM(YRS.reduce((s,_,i)=>s+getTotal(cat.key,i),0))}
+      </td>
+      <td></td>
+    </tr>`;
+  }).join('');
+
+  // ── Balance check row ─────────────────────────────────────────
+  const check_row = `
+  <tr style="background:var(--navy)">
+    <td colspan="2" style="color:white;font-weight:800;font-size:13px">إجمالي الأصول</td>
+    ${tot_assets.map(v=>`<td style="color:#93C5FD;font-weight:800">${fM(v)}</td>`).join('')}
+    <td style="color:#93C5FD;font-weight:800">${fM(sum(tot_assets))}</td><td></td>
+  </tr>
+  <tr style="background:#fee2e2">
+    <td colspan="2" style="color:var(--red);font-weight:800">إجمالي الالتزامات</td>
+    ${tot_liab.map(v=>`<td style="color:var(--red);font-weight:800">${fM(v)}</td>`).join('')}
+    <td style="color:var(--red);font-weight:800">${fM(sum(tot_liab))}</td><td></td>
+  </tr>
+  <tr style="background:var(--green-lt)">
+    <td colspan="2" style="color:var(--green);font-weight:800">إجمالي حقوق الملكية</td>
+    ${tot_equity.map(v=>`<td style="color:var(--green);font-weight:800">${fM(v)}</td>`).join('')}
+    <td style="color:var(--green);font-weight:800">${fM(sum(tot_equity))}</td><td></td>
+  </tr>
+  <tr style="background:${all_ok?'var(--green-lt)':'#FEF3C7'}">
+    <td colspan="2" style="font-weight:800;color:${all_ok?'var(--green)':'var(--amber)'}">
+      ✦ فحص التوازن (الأصول − الالتزامات − حقوق الملكية)
+    </td>
+    ${bs_diff.map(v=>`<td style="font-weight:800;color:${Math.abs(v)<0.01?'var(--green)':'var(--red)'}">
+      ${Math.abs(v)<0.01?'✓ صفر':fM(v)}</td>`).join('')}
+    <td style="font-weight:800;color:${all_ok?'var(--green)':'var(--red)'}">${all_ok?'✓ PASS':'✗ FAIL'}</td>
+    <td></td>
+  </tr>`;
+
+  // ── Download CSV button ───────────────────────────────────────
+  const download_html = `
+  <div style="padding:14px 18px;background:var(--off-white);border-top:1px solid var(--border);
+              display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button class="btn btn-gold" onclick="downloadBSOpeningCSV('${p.id}')">
+      ⬇ تنزيل CSV
+    </button>
+    <button class="btn btn-outline" onclick="printCurrent()">
+      🖨 طباعة الميزانية الافتتاحية
+    </button>
+    <span style="font-size:11px;color:var(--slate-lt)">
+      يمكن رفع ملف CSV لـ Excel أو تقديمه للبنك مباشرة
+    </span>
+  </div>`;
+
+  // ── Render ────────────────────────────────────────────────────
+  document.getElementById('main-content').innerHTML = `
+
+  <!-- Info banner -->
+  <div style="background:var(--navy);color:white;border-radius:var(--radius-lg);
+       padding:12px 20px;margin-bottom:14px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:11px;opacity:.6;margin-bottom:2px">الغرض من هذا التاب</div>
+      <div style="font-size:13px;font-weight:700">
+        إدخال أرصدة الميزانية الافتتاحية للشركة المالكة — قبل بدء التمويل والإنشاء
+      </div>
+    </div>
+    <div style="font-size:11px;opacity:.6;margin-right:auto">
+      📋 البيانات تظهر تلقائياً في قائمة المركز المالي كـ "رصيد افتتاحي"
+    </div>
+  </div>
+
+  ${kpi_html}
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📋 الميزانية الافتتاحية — ${p.name}</div>
+      <div style="font-size:11px;color:var(--slate-lt)">
+        أدخل كل حساب باسمه وطبيعته وقيمته لكل سنة ($M)
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="fm-table">
+        ${tbl_hdr}
+        <tbody>
+          ${cat_rows_html}
+          ${check_row}
+        </tbody>
+      </table>
+    </div>
+    ${download_html}
+  </div>`;
+}
+
+// ── Download BS Opening as CSV ────────────────────────────────
+function downloadBSOpeningCSV(id) {
+  const p   = STATE.projects.find(pr=>pr.id===id);
+  if (!p) return;
+  const bo  = p.bs_opening || {};
+  const c   = getProjectComputed(p);
+  const YRS = c.usali.map(u=>u.yr);
+
+  const CATS = [
+    {key:'oc_nca_items', nature:'أصل غير متداول'},
+    {key:'oc_ca_items',  nature:'أصل متداول'},
+    {key:'oc_ncl_items', nature:'التزام غير متداول'},
+    {key:'oc_cl_items',  nature:'التزام متداول'},
+    {key:'oc_eq_items',  nature:'حقوق ملكية'},
+  ];
+
+  let rows = [['الطبيعة','اسم الحساب',...YRS.map(y=>`${y} ($M)`)]];
+  CATS.forEach(cat => {
+    (bo[cat.key]||[]).forEach(it => {
+      rows.push([cat.nature, it.label, ...YRS.map((_,i)=>it.vals&&it.vals[i]!=null?it.vals[i]:0)]);
+    });
+  });
+
+  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('
+');
+  const blob = new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = `${p.name}_Opening_Balance_Sheet.csv`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
 // ─── CREDIT ANALYSIS MODULE ────────────────────────────────────────
 function renderCredit(p, c) {
   const cs   = c.cs;
@@ -3371,6 +3604,33 @@ function scheduleLanguageApply() {
 }
 
 // ─── INIT ─────────────────────────────────────────────────────────
+
+// ─── PRINT MODULE ──────────────────────────────────────────────
+function printCurrent() {
+  const p    = getActive();
+  const tab  = STATE.activeTab;
+  const TAB_LABELS = {
+    portfolio:'المحفظة', setup:'المدخلات', capex:'التكلفة الاستثمارية',
+    financing:'التمويل', usali:'USALI P&L', debt:'جدول الدين',
+    statements:'القوائم المالية — الشركة المالكة',
+    banking:'Banking Module', valuation:'تقرير التقييم',
+    dashboard:'Dashboard', credit:'تحليل الائتمان',
+    bs_opening:'الميزانية الافتتاحية',
+  };
+
+  // Update print header meta
+  const proj_el  = document.getElementById('fm-print-project');
+  const tab_el   = document.getElementById('fm-print-tab');
+  const date_el  = document.getElementById('fm-print-date');
+  if (proj_el) proj_el.textContent = p ? p.name : 'FM Enterprise';
+  if (tab_el)  tab_el.textContent  = TAB_LABELS[tab] || tab;
+  if (date_el) date_el.textContent = 'تاريخ الطباعة: ' + new Date().toLocaleDateString('ar-EG', {
+    year:'numeric', month:'long', day:'numeric'
+  });
+
+  window.print();
+}
+
 function toggleLang() {
   STATE.lang = STATE.lang === 'ar' ? 'en' : 'ar';
   renderSidebar();
@@ -4226,6 +4486,63 @@ html[dir="ltr"] .card-title::before { order: -1; }
   .sidebar { display: none; }
   .save-panel { display: none; }
 }
+/* ── PRINT ───────────────────────────────────────────────────── */
+@media print {
+  header, .sidebar, nav.tabs, .header-actions,
+  button.btn, select, .save-panel,
+  #new-project-modal, #audit-modal,
+  .input-group input, .input-group select,
+  .btn-outline, .btn-gold, .btn-danger, .btn-ghost { display: none !important; }
+
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body, html { background: white !important; font-size: 11px !important; }
+  .app { display: block !important; height: auto !important; overflow: visible !important; }
+  .main { display: block !important; overflow: visible !important; }
+  .content { overflow: visible !important; height: auto !important; padding: 0 !important; }
+
+  .card { break-inside: avoid; box-shadow: none !important;
+          border: 1px solid #CBD5E0 !important; margin-bottom: 10px !important; page-break-inside: avoid; }
+  .card-header { background: #0B1E3D !important; color: white !important; padding: 8px 12px !important; }
+  .card-title { color: white !important; font-size: 12px !important; }
+
+  .fm-table { font-size: 8px !important; border-collapse: collapse !important; }
+  .fm-table th { background: #0B1E3D !important; color: white !important;
+                 padding: 3px 4px !important; font-size: 8px !important; }
+  .fm-table td { padding: 2px 4px !important; border: 1px solid #E2E8F0 !important; }
+  .fm-table tr.sec-row td { background: #F7FAFC !important; font-weight: 700 !important; }
+  .fm-table tr.grand-row td, .fm-table tr.highlight-row td {
+    background: #EBF8FF !important; font-weight: 800 !important; }
+
+  .kpi-grid { display: grid !important; grid-template-columns: repeat(4,1fr) !important;
+              gap: 6px !important; margin-bottom: 10px !important; }
+  .kpi-box { border: 1px solid #CBD5E0 !important; border-radius: 6px !important;
+             padding: 6px !important; break-inside: avoid !important; }
+
+  .pos { color: #166534 !important; }
+  .neg { color: #991B1B !important; }
+  .pos-bg { background: #F0FDF4 !important; }
+  .neg-bg { background: #FEF2F2 !important; }
+
+  .print-header-block { display: block !important; }
+  @page { margin: 1.5cm; size: A4 landscape; }
+}
+.print-header-block { display: none; }
+
+/* Print header inserted dynamically */
+#fm-print-header {
+  display: none;
+}
+@media print {
+  #fm-print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 0 10px 0;
+    border-bottom: 2px solid #0B1E3D;
+    margin-bottom: 14px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -4249,7 +4566,8 @@ html[dir="ltr"] .card-title::before { order: -1; }
     </div>
     <button class="btn btn-ghost save-now-btn" id="save-now-btn" onclick="saveState(true)">💾 حفظ الآن</button>
     <button class="btn btn-ghost" style="font-size:11px" onclick="toggleLang()"><span id="lang-btn-label">EN</span></button>
-    <button class="btn btn-ghost" onclick="showAudit()">✓ Audit</button>
+    <button class="btn btn-ghost" onclick="printCurrent()" title="طباعة الصفحة الحالية">🖨 طباعة</button>
+      <button class="btn btn-ghost" onclick="showAudit()">✓ Audit</button>
     <button class="btn btn-gold" onclick="exportExcel()">⬇ Export Excel</button>
     <button class="btn btn-ghost" onclick="openNewProject()">+ مشروع جديد</button>
   </div>
@@ -4282,6 +4600,7 @@ html[dir="ltr"] .card-title::before { order: -1; }
       <div class="tab" data-tab="banking">🏛 Banking Module</div>
       <div class="tab" data-tab="valuation">💰 التقييم</div>
       <div class="tab" data-tab="dashboard">📈 Dashboard</div>
+      <div class="tab" data-tab="bs_opening" onclick="switchTab('bs_opening')">📋 الميزانية الافتتاحية</div>
       <div class="tab" data-tab="credit">🎯 تحليل الائتمان</div>
     </nav>
     <div class="content" id="main-content">
